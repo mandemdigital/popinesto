@@ -1,27 +1,59 @@
 (() => {
  const cfg=window.POPINESTO_CONFIG||{};
- const ready=window.supabase&&cfg.supabaseUrl&&cfg.supabaseAnonKey&&!cfg.supabaseUrl.startsWith("UNESI_")&&!cfg.supabaseAnonKey.startsWith("UNESI_");
+ const ready=window.supabase&&cfg.supabaseUrl&&cfg.supabaseAnonKey;
  const client=ready?window.supabase.createClient(cfg.supabaseUrl,cfg.supabaseAnonKey):null;
  const message=document.getElementById("formMessage");
- function say(text,error=false){if(message){message.textContent=text;message.className="form-message"+(error?" error":"")}}
- function slugify(s){return s.toLocaleLowerCase("sr").normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/đ/g,"dj").replace(/[^a-z0-9]+/g,"-").replace(/(^-|-$)/g,"")}
- async function createOwnerRecords(user){
-  const m=user.user_metadata||{};
-  if(!m.cafe_name)return;
-  const {error:profileError}=await client.from("profiles").upsert({id:user.id,full_name:m.full_name||"",phone:m.phone||""},{onConflict:"id"});
-  if(profileError)throw profileError;
-  const {data:existing,error:readError}=await client.from("cafes").select("id").eq("owner_id",user.id).limit(1);
-  if(readError)throw readError;
-  if(existing&&existing.length)return;
-  const slug=slugify(m.cafe_name)+"-"+user.id.slice(0,6);
-  const {error}=await client.from("cafes").insert({owner_id:user.id,name:m.cafe_name,slug,address:m.address||"",neighborhood:m.neighborhood||"",city:"Beograd",description:m.description||"",phone:m.phone||"",status:"pending"});
+ function say(t,error=false){if(message){message.textContent=t;message.className="form-message"+(error?" error":"")}}
+ const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+ const login=document.getElementById("loginForm");
+ if(login)login.addEventListener("submit",async e=>{
+  e.preventDefault();if(!client){say("Supabase nije dostupan. Proveri konfiguraciju.",true);return}
+  const f=new FormData(login),button=login.querySelector("button");button.disabled=true;
+  try{const {error}=await client.auth.signInWithPassword({email:f.get("email"),password:f.get("password")});if(error)throw error;location.href="partneri.html"}
+  catch(err){say(err.message||"Prijava nije uspela.",true)}finally{button.disabled=false}
+ });
+ const panel=document.getElementById("cafePanel");
+ async function claimCafe(user){
+  const {data:invite,error:inviteError}=await client.from("cafe_owner_invites").select("cafe_id").maybeSingle();
+  if(inviteError)throw inviteError;
+  if(!invite)return;
+  const {data:claimed,error}=await client.from("cafes").update({owner_id:user.id}).eq("id",invite.cafe_id).is("owner_id",null).select("id");
   if(error)throw error;
  }
- const login=document.getElementById("loginForm");
- if(login)login.addEventListener("submit",async e=>{e.preventDefault();if(!client){say("Poveži Supabase u fajlu supabase-config.js pre prijave.",true);return}const f=new FormData(login);const submit=login.querySelector("button");submit.disabled=true;try{const {data,error}=await client.auth.signInWithPassword({email:f.get("email"),password:f.get("password")});if(error)throw error;await createOwnerRecords(data.user);location.href="partneri.html"}catch(err){say(err.message||"Prijava nije uspela.",true)}finally{submit.disabled=false}});
- const panel=document.getElementById("cafePanel");
- if(panel){(async()=>{if(!client){location.href="prijava.html";return}const {data:{user}}=await client.auth.getUser();if(!user){location.href="prijava.html";return}try{await createOwnerRecords(user);const {data,error}=await client.from("cafes").select("name,address,neighborhood,status").eq("owner_id",user.id);if(error)throw error;document.getElementById("dashboardMessage").textContent="Prijavljen si kao "+user.email+". Ovde možeš da pratiš status svog lokala.";panel.innerHTML=data&&data.length?data.map(c=>'<article><span class="status">'+statusLabel(c.status)+'</span><h2>'+escapeHtml(c.name)+'</h2><p>'+escapeHtml(c.address)+' · '+escapeHtml(c.neighborhood)+'</p></article>').join(""):"Nema prijavljenih lokala na ovom nalogu."}catch(err){document.getElementById("dashboardMessage").textContent="Nije moguće učitati podatke: "+err.message}})()}
- const logout=document.getElementById("logoutButton");if(logout)logout.addEventListener("click",async()=>{if(client)await client.auth.signOut();location.href="index.html"});
- function statusLabel(status){return ({pending:"ČEKA PREGLED",published:"OBJAVLJEN",rejected:"ODBIJEN",suspended:"SUSPENDOVAN"})[status]||String(status||"").toUpperCase()}
- function escapeHtml(s){return String(s||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+ async function loadDashboard(){
+  if(!client){location.href="prijava.html";return}
+  const {data:{user},error:userError}=await client.auth.getUser();
+  if(userError||!user){location.href="prijava.html";return}
+  document.getElementById("dashboardMessage").textContent="Prijavljen si kao "+user.email+". Pregled lokala, poseta i rezervacija.";
+  try{
+   await claimCafe(user);
+   const {data:cafes,error}=await client.from("cafes").select("id,name,slug,address,neighborhood,status,website").eq("owner_id",user.id).order("name");
+   if(error)throw error;
+   if(!cafes?.length){panel.innerHTML='<article><h2>Nema povezanog lokala</h2><p>Ovaj nalog još nije povezan sa lokalom. Obrati se PopiNesto administratoru.</p></article>';return}
+   const blocks=await Promise.all(cafes.map(async cafe=>{
+    const [views,reservations]=await Promise.all([
+     client.from("cafe_page_views").select("visitor_key",{count:"exact"}).eq("cafe_id",cafe.id),
+     client.from("reservations").select("id,guest_name,guest_email,guest_phone,reservation_date,reservation_time,party_size,note,status,created_at").eq("cafe_id",cafe.id).order("created_at",{ascending:false}).limit(100)
+    ]);
+    if(views.error)throw views.error;if(reservations.error)throw reservations.error;
+    const uniqueViews=new Set((views.data||[]).map(v=>v.visitor_key)).size;
+    const rows=reservations.data||[];
+    const pending=rows.filter(r=>r.status==="pending").length;
+    const reservationHtml=rows.length?rows.map(r=>`<article class="reservation-row"><div><h3>${esc(r.guest_name)} · ${r.party_size} ${r.party_size===1?"osoba":"osoba"}</h3><p>${esc(r.reservation_date)} u ${esc(String(r.reservation_time).slice(0,5))} · ${esc(r.guest_phone)} · ${esc(r.guest_email)}</p><p>${esc(r.note||"Bez napomene")} · Status: <b>${esc(statusLabel(r.status))}</b></p></div><div class="reservation-actions">${r.status==="pending"?'<button type="button" data-reservation="'+r.id+'" data-status="confirmed">Potvrdi</button><button type="button" data-reservation="'+r.id+'" data-status="declined">Odbij</button>':""}</div></article>`).join(""):'<p>Nema rezervacija za ovaj lokal.</p>';
+    return `<section class="owner-cafe"><article><span class="status">${esc(statusLabel(cafe.status))}</span><h2>${esc(cafe.name)}</h2><p>${esc(cafe.address||cafe.neighborhood||"Beograd")} · <a href="https://mandem.digital" target="_blank" rel="noopener">mandem.digital</a></p></article><div class="owner-stats"><div class="stat-card"><strong>${uniqueViews}</strong><span>Jedinstvenih pregleda lokala</span></div><div class="stat-card"><strong>${rows.length}</strong><span>Ukupno rezervacija (poslednjih 100)</span></div><div class="stat-card"><strong>${pending}</strong><span>Rezervacija na čekanju</span></div></div><h2>Rezervacije</h2>${reservationHtml}</section>`;
+   }));
+   panel.innerHTML=blocks.join("");
+  }catch(err){document.getElementById("dashboardMessage").textContent="Nije moguće učitati statistiku: "+(err.message||"greška");}
+ }
+ if(panel)loadDashboard();
+ panel?.addEventListener("click",async e=>{
+  const b=e.target.closest("[data-reservation]");if(!b||!client)return;
+  b.disabled=true;const id=b.dataset.reservation,status=b.dataset.status;
+  const {error}=await client.from("reservations").update({status}).eq("id",id);
+  if(error){b.disabled=false;alert("Promena statusa nije uspela: "+error.message);return}
+  loadDashboard();
+ });
+ const logout=document.getElementById("logoutButton");
+ if(logout)logout.addEventListener("click",async()=>{if(client)await client.auth.signOut();location.href="index.html"});
+ function statusLabel(s){return ({pending:"ČEKA POTVRDU",confirmed:"POTVRĐENA",declined:"ODBIJENA",cancelled:"OTKAZANA",completed:"ZAVRŠENA",published:"OBJAVLJEN",rejected:"ODBIJEN",suspended:"SUSPENDOVAN"})[s]||String(s||"").toUpperCase()}
 })();

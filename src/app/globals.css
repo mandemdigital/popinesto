@@ -38,3 +38,50 @@ body{background:var(--paper);color:var(--ink)}
 footer{padding:34px 8%;border-top:1px solid var(--line)}
 @media(max-width:800px){.hero{padding:58px 6%;min-height:auto}.hero h1{font-size:64px}.hero-visual{height:380px}.discover{padding:72px 6%}.cafe-image{height:225px}.section-head h2,.manifesto h2{font-size:45px}}
 @media(max-width:520px){.hero{padding-top:48px}.hero h1{font-size:57px;letter-spacing:-2.8px}.hero-visual{height:310px}.photo-note{left:-20px;padding:15px 18px}.discover{padding-top:62px}.cafe-image{height:260px}.intro-strip p{font-size:17px}}
+
+
+/* Partner registration and account */
+.auth-shell,.partner-shell{min-height:100vh;background:#f6f5ef;color:#24281f}
+.auth-nav{height:82px;padding:0 8%;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #e2e1d7}
+.back-link,.partner-user{font-size:11px;color:#73796d}
+.auth-layout{max-width:1180px;margin:0 auto;padding:65px 32px 90px;display:grid;grid-template-columns:.9fr 1.1fr;gap:9%;align-items:start}
+.auth-aside{padding:38px 0;position:sticky;top:30px}
+.auth-aside h1,.partner-content>h1{font:500 clamp(48px,5.4vw,70px)/1.04 'Playfair Display',Georgia,serif;letter-spacing:-2.7px;margin:28px 0 22px}
+.auth-aside h1 em,.partner-content>h1 em{color:#737e5c}
+.auth-aside>p{max-width:370px;color:#777b70;font-size:14px;line-height:1.9}
+.aside-points{display:grid;gap:18px;margin:46px 0 38px}
+.aside-points span{font-size:10px;letter-spacing:1px;color:#929588;display:flex;gap:17px;align-items:center}
+.aside-points b{font-size:12px;letter-spacing:0;color:#34392f;font-weight:500}
+.auth-aside>small{display:block;max-width:300px;color:#929588;font-size:10px;line-height:1.8}
+.auth-card{background:#fff;padding:42px 44px;box-shadow:0 24px 70px #25271f0b;border:1px solid #e9e7de}
+.auth-kicker,.form-section-title{font-size:9px;letter-spacing:1.7px;font-weight:700;color:#737e5c}
+.auth-card h2{font:500 38px/1.15 'Playfair Display',Georgia,serif;letter-spacing:-1.3px;margin:13px 0 10px}
+.auth-intro{font-size:12px;color:#85887d;line-height:1.7;margin:0 0 30px}
+.partner-form{display:grid;gap:17px}
+.partner-form label{display:grid;gap:8px;font-size:10px;font-weight:600;color:#44493f}
+.partner-form input,.partner-form select,.partner-form textarea{width:100%;border:1px solid #e3e2d9;background:#fbfaf7;border-radius:0;padding:13px 14px;font:12px 'DM Sans',sans-serif;color:#292e25;outline:none;transition:border .2s,background .2s}
+.partner-form input:focus,.partner-form select:focus,.partner-form textarea:focus{border-color:#818b68;background:#fff}
+.partner-form input::placeholder,.partner-form textarea::placeholder{color:#a3a69b}
+.partner-form textarea{resize:vertical;line-height:1.6}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.form-section-title{margin:3px 0 0}
+.form-divider{height:1px;background:#ebe9e1;margin:7px 0}
+.optional{display:inline;color:#a1a397;font-weight:400}
+.primary-action{width:100%;display:flex;align-items:center;justify-content:space-between;gap:15px;background:#282e25;color:white;border:0;padding:17px 19px;font-size:11px;cursor:pointer;transition:background .2s,transform .2s}
+.primary-action:hover{background:#657052}.primary-action:disabled{opacity:.65;cursor:wait}
+.primary-action span{font-size:16px}
+.form-legal{font-size:9px;line-height:1.7;color:#999c91;margin:0}
+.form-error{margin:0;color:#a34338;background:#fbefed;padding:11px 13px;font-size:11px;line-height:1.5}
+.success-state{padding:45px 0}.success-mark{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:#edf0e7;color:#657052;font-size:22px;margin-bottom:30px}
+.success-state h2{font-size:42px}.success-state p{font-size:13px;line-height:1.9;color:#777b70;margin:15px 0 28px}
+.auth-footer{border-top:1px solid #e2e1d7;padding:25px 8%;display:flex;justify-content:space-between;color:#929588;font-size:10px}
+.partner-content{max-width:860px;margin:0 auto;padding:85px 30px}
+.partner-content>h1{margin-bottom:24px}.partner-lead{color:#7b8074;font-size:13px;margin-bottom:32px}
+.notice-success{padding:15px 18px;background:#edf1e8;color:#536044;font-size:12px;line-height:1.6;margin:22px 0}
+.partner-cafe{background:white;border:1px solid #e6e4db;padding:24px 26px;display:flex;align-items:center;justify-content:space-between;margin:14px 0}
+.status-label{font-size:9px;text-transform:uppercase;letter-spacing:1px;color:#737e5c}
+.partner-cafe h2{font:500 25px 'Playfair Display',Georgia,serif;margin:10px 0 4px}.partner-cafe p{font-size:11px;color:#85887d;margin:0}
+.partner-arrow{font-size:20px;color:#737e5c}.partner-empty{padding:28px;border:1px dashed #d9d9ce;color:#85887d;font-size:12px}
+.signout-button{margin-top:30px;border:0;border-bottom:1px solid #aaa99c;background:transparent;padding:8px 0;color:#73796d;font-size:11px;cursor:pointer}
+@media(max-width:850px){.auth-layout{grid-template-columns:1fr;gap:28px;padding:35px 22px 65px}.auth-aside{position:static;padding:15px 0}.auth-aside h1{font-size:52px;margin:20px 0 15px}.aside-points{grid-template-columns:1fr 1fr;gap:14px;margin:25px 0}.auth-card{padding:32px 26px}.partner-content{padding:60px 24px}}
+@media(max-width:520px){.auth-nav{height:70px;padding:0 6%}.auth-nav .brand{font-size:20px}.back-link{font-size:10px}.auth-layout{padding:30px 15px 50px}.auth-aside h1{font-size:46px}.auth-card{padding:27px 19px}.auth-card h2{font-size:33px}.form-grid{grid-template-columns:1fr}.aside-points{grid-template-columns:1fr}.auth-footer{padding:20px 6%;font-size:9px}.auth-footer span:last-child{display:none}.partner-content{padding:45px 18px}}

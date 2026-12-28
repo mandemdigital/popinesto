@@ -1,13 +1,13 @@
 const fallbackCafes=[
  {name:"Atelier Coffee",slug:"atelier-coffee",neighborhood:"Vračar",description:"Demonstracioni profil: miran specialty coffee koncept sa fokusom na kvalitetna zrna i sporiji početak dana.",price_level:2,cover_image_url:"https://images.unsplash.com/photo-1445116572660-236099ec97a0?auto=format&fit=crop&w=900&q=85",kind:"specialty"},
  {name:"Zrno Studio",slug:"zrno-studio",neighborhood:"Dorćol",description:"Demonstracioni profil: mali coffee roastery koncept za ljubitelje espresso napitaka i filter kafe.",price_level:2,cover_image_url:"https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?auto=format&fit=crop&w=900&q=85",kind:"specialty"},
- {name:"Mali Ritual",slug:"mali-ritual",neighborhood:"Savamala",description:"Demonstracioni profil: savremeni gradski cafe zamišljen za susrete, razgovore i lagani brunch.",price_level:3,cover_image_url:"https://images.unsplash.com/photo-1501339847302-ac426a4a7cbb?auto=format&fit=crop&w=900&q=85",kind:"brunch"},
+ {name:"Mali Ritual",slug:"mali-ritual",neighborhood:"Savamala",description:"Demonstracioni profil: savremeni gradski cafe zamišljen za susrete, razgovore i lagani brunch.",price_level:3,cover_image_url:"https://images.unsplash.com/photo-1501339847302-ac426a4a7cbb?auto=format&fit=crop&w=900&q=85",kind:"social"},
  {name:"Dvorište 21",slug:"dvoriste-21",neighborhood:"Vračar",description:"Demonstracioni profil: koncept baštenskog kafića za mirniju pauzu i sedenje na otvorenom.",price_level:2,cover_image_url:"https://images.unsplash.com/photo-1509042239860-f550ce710b93?auto=format&fit=crop&w=900&q=85",kind:"garden"},
- {name:"Kafa i Priča",slug:"kafa-i-prica",neighborhood:"Centar",description:"Demonstracioni profil: coffee and brunch mesto za svakodnevna okupljanja i opušten doručak.",price_level:3,cover_image_url:"https://images.unsplash.com/photo-1554118811-1e0d58224f24?auto=format&fit=crop&w=900&q=85",kind:"brunch"},
+ {name:"Kafa i Priča",slug:"kafa-i-prica",neighborhood:"Centar",description:"Demonstracioni profil: coffee and brunch mesto za svakodnevna okupljanja i opušten doručak.",price_level:3,cover_image_url:"https://images.unsplash.com/photo-1554118811-1e0d58224f24?auto=format&fit=crop&w=900&q=85",kind:"social"},
  {name:"Mali Kadar",slug:"mali-kadar",neighborhood:"Dorćol",description:"Demonstracioni profil: miran cafe koncept za duža popodneva i rad uz kafu.",price_level:3,cover_image_url:"https://images.unsplash.com/photo-1493857671505-72967e2e2760?auto=format&fit=crop&w=900&q=85",kind:"work"}
 ];
-const kindFor=c=>({ "atelier-coffee":"specialty","zrno-studio":"specialty","mali-ritual":"brunch","dvoriste-21":"garden","kafa-i-prica":"brunch","mali-kadar":"work" }[c.slug]||"all");
-const tagFor=c=>({specialty:"Za ljubitelje dobre kafe",garden:"Bašta i predah",brunch:"Za dobar razgovor",work:"Za rad i fokus"}[kindFor(c)]||"Otkrij mesto");
+const kindFor=c=>({ "atelier-coffee":"specialty","zrno-studio":"specialty","mali-ritual":"social","dvoriste-21":"garden","kafa-i-prica":"social","mali-kadar":"work" }[c.slug]||"all");
+const tagFor=c=>({specialty:"Za ljubitelje dobre kafe",garden:"Bašta i predah",social:"Za druženje",work:"Za rad i fokus"}[kindFor(c)]||"Otkrij mesto");
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const grid=document.getElementById("cafeGrid");
 const client=window.supabase&&window.POPINESTO_CONFIG?window.supabase.createClient(window.POPINESTO_CONFIG.supabaseUrl,window.POPINESTO_CONFIG.supabaseAnonKey):null;

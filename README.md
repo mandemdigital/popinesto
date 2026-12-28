@@ -2,44 +2,39 @@
 
 Premium vodič kroz kafiće Beograda i partnerski portal za vlasnike lokala.
 
-## Stack
+## Tehnologije
 
-- Next.js App Router + TypeScript
-- Supabase Postgres i Auth
-- GitHub za verzionisanje
+- HTML
+- CSS
+- JavaScript (bez framework-a)
+- Supabase Auth i PostgreSQL
+- GitHub Pages za statički hosting
 
-## Lokalni razvoj
+## Struktura statičkog sajta
 
-1. Instaliraj Node.js 20.9+.
-2. Pokreni `npm install`.
-3. Kopiraj `.env.example` u `.env.local`.
-4. Upiši Supabase Project URL i publishable key iz Supabase Dashboard → Project Settings → API Keys.
-5. Pokreni `npm run dev` i otvori http://localhost:3000.
+- `index.html` — početna stranica i katalog
+- `styles.css` — dizajn i responsive prikaz
+- `app.js` — pretraga i filteri
+- `registracija.html` — registracija vlasnika lokala
+- `prijava.html` — prijava partnera
+- `partneri.html` — partnerski portal
+- `auth.js` — Supabase autentifikacija i upis lokala
+- `supabase-config.js` — javni Supabase Project URL i publishable key
 
-Nikada ne stavljaj `service_role` ili secret key u `NEXT_PUBLIC_` promenljive ili frontend.
+## Povezivanje Supabase-a
 
-## Partnerski portal
+1. Otvori `supabase-config.js`.
+2. Zameni `UNESI_SUPABASE_PROJECT_URL` svojim Supabase Project URL-om.
+3. Zameni `UNESI_SUPABASE_PUBLISHABLE_KEY` svojim publishable (anon) ključem.
+4. U Supabase Dashboard → Authentication → URL Configuration dodaj GitHub Pages adresu kao Site URL i Redirect URL, na primer `https://mandemdigital.github.io/popinesto/partneri.html`.
+5. Proveri da RLS politike dozvoljavaju prijavljenom vlasniku upis sopstvenog profila i lokala.
 
-- `/registracija` — vlasnik unosi svoje podatke i podatke o kafiću.
-- Potvrda email adrese aktivira nalog i kreira prijavu lokala sa statusom `pending`.
-- `/prijava` — povratak u partnerski nalog.
-- `/partneri` — pregled prijavljenih lokala i statusa provere.
-- Lokal nije javno objavljen dok ga administrator ne odobri.
+**Važno:** u javni JavaScript nikada ne stavljaj `service_role` ili secret key. Publishable/anon ključ je namenjen frontend aplikaciji i bezbednost podataka mora da obezbedi RLS.
 
-## Produkciono puštanje
+## Objavljivanje
 
-Ovaj projekat koristi Next.js server rute za Supabase Auth callback i odjavu. Zbog toga GitHub Pages statički hosting nije odgovarajući za kompletnu aplikaciju. Deploy uradi na Vercel (ili drugom hostingu koji podržava Next.js server runtime), pa u podešavanjima projekta dodaj:
+GitHub Pages može direktno da posluži ove HTML/CSS/JS fajlove. U podešavanjima repozitorijuma izaberi Settings → Pages → Deploy from a branch → main → /(root).
 
-- `NEXT_PUBLIC_SUPABASE_URL`
-- `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`
+## Trenutni status i ograničenja
 
-U Supabase Dashboard → Authentication → URL Configuration podesi Site URL na produkcioni domen i dodaj dozvoljeni Redirect URL `https://TVOJ-DOMEN/auth/callback` (kao i lokalni `http://localhost:3000/auth/callback` za razvoj).
-
-## Trenutni status
-
-- Redizajnirana, responzivna početna stranica sa demonstracionim katalogom.
-- Pretraga i filteri, kao i sačuvani lokali u stanju trenutne sesije.
-- Registracija vlasnika kafića, potvrda email-a, prijava i partnerska kontrolna stranica.
-- Supabase šema: profili, kafići, pogodnosti, recenzije, omiljeni lokali i rezervacije.
-- RLS je uključen na svim tabelama; prijavljeni lokali se čuvaju kao `pending`.
-- Katalog još koristi demonstracione podatke. Javne stranice lokala, administrativno odobravanje, trajni favoriti i stvarne rezervacije su naredni koraci.
+Početna stranica trenutno koristi demonstracioni katalog. Registracija, prijava i partnerski portal koriste Supabase JS direktno iz browser-a. Stvarne rezervacije, trajni favoriti, javni katalog iz baze i administrativno odobravanje lokala još nisu implementirani. Pre produkcije treba testirati email potvrdu, RLS politike i ceo tok vlasničkog naloga.

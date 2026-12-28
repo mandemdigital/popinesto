@@ -10,3 +10,38 @@
 .favorite-button:focus-visible,.filters button:focus-visible,.button:focus-visible{outline:2px solid var(--olive);outline-offset:3px}
 .filters button[data-filter="favorites"]{color:var(--olive)}
 @media(max-width:560px){.favorite-button{width:42px;height:42px}.filters{gap:22px}.filters button{font-size:10px}}
+
+.cafe-image-wrap{height:260px;position:relative;overflow:hidden;background:#eeede5}
+.cafe-image-link{display:block;height:100%;position:relative;color:inherit}
+.cafe-image-link img{width:100%;height:100%;object-fit:cover;transition:transform .4s}
+.cafe-card:hover .cafe-image-link img{transform:scale(1.035)}
+.cafe-image-wrap .tag{z-index:1}
+.cafe-info h3 a:hover,.cafe-bottom a:hover{color:var(--olive)}
+.cafe-short{font-size:11px;line-height:1.7;color:var(--muted);min-height:38px;margin:0 0 13px}
+.cafe-bottom a{color:var(--olive)}
+.detail-hero{display:grid;grid-template-columns:1.05fr .95fr;gap:7%;align-items:center;padding:65px 8% 75px}
+.detail-photo{height:420px;width:100%;object-fit:cover}
+.detail-copy h1{font:500 clamp(48px,5.7vw,76px)/1.05 "Playfair Display",serif;letter-spacing:-2px;margin:18px 0}
+.detail-copy h1 em{color:var(--olive)}
+.detail-copy p{font-size:13px;line-height:1.9;color:var(--muted)}
+.detail-links{display:flex;gap:22px;flex-wrap:wrap;margin-top:25px}
+.detail-links a{font-size:11px;border-bottom:1px solid #b2b5a7;padding-bottom:7px;color:var(--olive)}
+.detail-body{padding:65px 8% 90px;background:#efefe7;display:grid;grid-template-columns:1fr 1fr;gap:8%;align-items:start}
+.detail-body h2{font-size:40px;margin:0 0 20px}
+.booking-card{background:white;padding:30px;border:1px solid var(--line);display:grid;gap:14px}
+.booking-card h2{font-size:31px;margin:0 0 6px}
+.booking-card label{display:grid;gap:7px;font-size:10px;font-weight:600}
+.booking-card input,.booking-card textarea,.booking-card select{width:100%;border:1px solid var(--line);background:#fbfaf7;padding:12px;font:12px "DM Sans"}
+.booking-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.booking-card .button{height:48px}
+.owner-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:25px 0}
+.stat-card{background:#fff;border:1px solid var(--line);padding:20px}
+.stat-card strong{display:block;font:32px "Playfair Display";color:var(--olive)}
+.stat-card span{font-size:10px;color:var(--muted)}
+.reservation-row{display:grid;grid-template-columns:1fr auto;gap:14px;background:white;border:1px solid var(--line);padding:17px;margin:10px 0}
+.reservation-row h3{font:18px "Playfair Display";margin:0 0 7px}
+.reservation-row p{font-size:11px;line-height:1.7;color:var(--muted);margin:0}
+.reservation-actions{display:flex;gap:7px;align-items:center;flex-wrap:wrap}
+.reservation-actions button{border:1px solid var(--line);background:#faf9f5;padding:9px;font:10px "DM Sans";cursor:pointer}
+.reservation-actions button:hover{border-color:var(--olive)}
+@media(max-width:760px){.cafe-image-wrap{height:250px}.detail-hero,.detail-body{grid-template-columns:1fr;padding:45px 6%;gap:28px}.detail-photo{height:290px}.owner-stats{grid-template-columns:1fr 1fr}.reservation-row{grid-template-columns:1fr}}

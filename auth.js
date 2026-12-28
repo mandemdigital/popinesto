@@ -32,15 +32,15 @@
    if(!cafes?.length){panel.innerHTML='<article><h2>Nema povezanog lokala</h2><p>Ovaj nalog još nije povezan sa lokalom. Obrati se PopiNesto administratoru.</p></article>';return}
    const blocks=await Promise.all(cafes.map(async cafe=>{
     const [views,reservations]=await Promise.all([
-     client.from("cafe_page_views").select("visitor_key",{count:"exact"}).eq("cafe_id",cafe.id),
-     client.from("reservations").select("id,guest_name,guest_email,guest_phone,reservation_date,reservation_time,party_size,note,status,created_at").eq("cafe_id",cafe.id).order("created_at",{ascending:false}).limit(100)
+     client.from("cafe_page_views").select("id",{count:"exact",head:true}).eq("cafe_id",cafe.id),
+     client.from("reservations").select("id,guest_name,guest_email,guest_phone,reservation_date,reservation_time,party_size,note,status,created_at",{count:"exact"}).eq("cafe_id",cafe.id).order("created_at",{ascending:false}).limit(100)
     ]);
     if(views.error)throw views.error;if(reservations.error)throw reservations.error;
-    const uniqueViews=new Set((views.data||[]).map(v=>v.visitor_key)).size;
+    const uniqueViews=views.count||0;
     const rows=reservations.data||[];
     const pending=rows.filter(r=>r.status==="pending").length;
     const reservationHtml=rows.length?rows.map(r=>`<article class="reservation-row"><div><h3>${esc(r.guest_name)} · ${r.party_size} ${r.party_size===1?"osoba":"osoba"}</h3><p>${esc(r.reservation_date)} u ${esc(String(r.reservation_time).slice(0,5))} · ${esc(r.guest_phone)} · ${esc(r.guest_email)}</p><p>${esc(r.note||"Bez napomene")} · Status: <b>${esc(statusLabel(r.status))}</b></p></div><div class="reservation-actions">${r.status==="pending"?'<button type="button" data-reservation="'+r.id+'" data-status="confirmed">Potvrdi</button><button type="button" data-reservation="'+r.id+'" data-status="declined">Odbij</button>':""}</div></article>`).join(""):'<p>Nema rezervacija za ovaj lokal.</p>';
-    return `<section class="owner-cafe"><article><span class="status">${esc(statusLabel(cafe.status))}</span><h2>${esc(cafe.name)}</h2><p>${esc(cafe.address||cafe.neighborhood||"Beograd")} · <a href="https://mandem.digital" target="_blank" rel="noopener">mandem.digital</a></p></article><div class="owner-stats"><div class="stat-card"><strong>${uniqueViews}</strong><span>Jedinstvenih pregleda lokala</span></div><div class="stat-card"><strong>${rows.length}</strong><span>Ukupno rezervacija (poslednjih 100)</span></div><div class="stat-card"><strong>${pending}</strong><span>Rezervacija na čekanju</span></div></div><h2>Rezervacije</h2>${reservationHtml}</section>`;
+    return `<section class="owner-cafe"><article><span class="status">${esc(statusLabel(cafe.status))}</span><h2>${esc(cafe.name)}</h2><p>${esc(cafe.address||cafe.neighborhood||"Beograd")} · <a href="https://mandem.digital" target="_blank" rel="noopener">mandem.digital</a></p></article><div class="owner-stats"><div class="stat-card"><strong>${uniqueViews}</strong><span>Jedinstvenih pregleda (browsera)</span></div><div class="stat-card"><strong>${rows.length}</strong><span>Ukupno rezervacija (poslednjih 100)</span></div><div class="stat-card"><strong>${pending}</strong><span>Rezervacija na čekanju</span></div></div><h2>Rezervacije</h2>${reservationHtml}</section>`;
    }));
    panel.innerHTML=blocks.join("");
   }catch(err){document.getElementById("dashboardMessage").textContent="Nije moguće učitati statistiku: "+(err.message||"greška");}

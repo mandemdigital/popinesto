@@ -1,6 +1,6 @@
-// Unesi Project URL i publishable (anon) key iz Supabase Dashboard → Project Settings → API Keys.
-// Ovaj fajl je javno dostupan: NIKADA ovde ne stavljaj service_role ili secret key.
+// Javni Supabase URL i publishable key za PopiNesto.
+// Nikada ne stavljati service_role ili sb_secret ključ u ovaj fajl.
 window.POPINESTO_CONFIG = {
-  supabaseUrl: "UNESI_SUPABASE_PROJECT_URL",
-  supabaseAnonKey: "UNESI_SUPABASE_PUBLISHABLE_KEY"
+  supabaseUrl: "https://wgegoqwkiccayvkpldyd.supabase.co",
+  supabaseAnonKey: "sb_publishable_My9rRG0tLpd6F5xz71ORYA_EpHYEp1m"
 };

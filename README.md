@@ -1,33 +1,35 @@
 # PopiNesto
 
-Premium vodič kroz kafiće Beograda i partnerski portal za vlasnike lokala.
+Statička platforma za otkrivanje kafića u Beogradu i rezervacije.
 
 ## Tehnologije
-- HTML
-- CSS
-- JavaScript (bez framework-a)
+- HTML, CSS i JavaScript
 - Supabase Auth i PostgreSQL
-- GitHub Pages za statički hosting
+- GitHub Pages (bez build procesa i framework-a)
 
-## Struktura
-- `index.html` — početna stranica, pretraga i katalog
-- `styles.css` — dizajn i responsive prikaz
-- `app.js` — katalog, filteri i sačuvana mesta
-- `prijava.html` — prijava partnera
-- `partneri.html` — partnerski portal
-- `auth.js` — Supabase autentifikacija i podaci lokala
-- `supabase-config.js` — javni Supabase Project URL i publishable key
+## Stranice
+- `index.html` — katalog, pretraga i sačuvana mesta
+- `lokal.html?slug=...` — detalji lokala i forma za rezervaciju
+- `prijava.html` — prijava vlasnika lokala
+- `partneri.html` — vlasnički portal sa pregledima i rezervacijama
 
 ## Supabase
-U `supabase-config.js` se nalaze Project URL i javni publishable ključ. U javni JavaScript nikada ne stavljati `service_role` ili secret ključ. Bezbednost podataka mora da obezbedi RLS.
+`supabase-config.js` sadrži samo javni Project URL i publishable key. Secret/service role ključ nikada ne sme biti u browser kodu ili GitHub repozitorijumu.
 
-U Supabase Dashboard → Authentication → URL Configuration dodaj GitHub Pages adresu kao Site URL i dozvoljeni Redirect URL:
-`https://mandemdigital.github.io/popinesto/partneri.html`
+U bazi su:
+- `cafes` — profili lokala
+- `cafe_owner_invites` — privatno povezivanje šest vlasničkih email naloga sa lokalima
+- `cafe_page_views` — jedinstvene posete po browser identifikatoru
+- `reservations` — zahtevi za rezervacije
+- ostale tabele za profile, pogodnosti, recenzije i omiljene lokale
 
-Proveri da RLS politike dozvoljavaju prijavljenom vlasniku pristup samo sopstvenom profilu i lokalima.
+RLS ograničava pregled statistike i rezervacija na vlasnika lokala. Javni posetilac može poslati rezervaciju bez naloga; zahtev se čuva kao pending. Vlasnik može potvrditi ili odbiti rezervaciju u portalu.
+
+## Demo lokali
+U bazi je šest početnih demonstracionih profila. Njihovi opisi i fotografije su primeri, nisu potvrđeni podaci stvarnih poslovnih objekata. Svi linkovi za sajt trenutno vode na https://mandem.digital.
+
+## Vlasnički nalozi
+Email adrese `kafic1@gmail.com` do `kafic6@gmail.com` povezane su sa odgovarajućim lokalima u privatnoj tabeli `cafe_owner_invites`. Kreiranje Auth korisnika radi se kroz Supabase Dashboard → Authentication → Users → Add user. Nemojte čuvati zajedničku privremenu lozinku u ovom repozitorijumu. Pre produkcije svakom vlasniku dodeliti jedinstvenu lozinku i uključiti zaštitu od kompromitovanih lozinki.
 
 ## Objavljivanje
-U GitHub repozitorijumu otvori Settings → Pages i izaberi Deploy from a branch → main → /(root). Sajt se objavljuje direktno iz statičkih fajlova, bez Node build procesa.
-
-## Trenutni status
-Početna koristi demonstracioni katalog i lokalno čuvanje omiljenih mesta u browser-u. Partner prijava i portal koriste Supabase JS. Javni katalog iz baze, rezervacije, trajni korisnički favoriti i administrativno odobravanje lokala još nisu implementirani. Pre produkcije testirati email potvrdu, RLS politike i ceo tok partnerskog naloga.
+GitHub → Settings → Pages → Deploy from a branch → main → /(root). Nema npm install/build koraka.

@@ -14,3 +14,27 @@
 .cafe-image{background-color:var(--cream)}
 .save:focus-visible,.filters button:focus-visible{outline:2px solid var(--olive);outline-offset:4px}
 @media(max-width:520px){.filters{overflow-x:auto;white-space:nowrap}.results-line{margin-top:5px}}
+
+
+/* PopiNesto visual refresh */
+:root{--ink:#20251f;--muted:#74796e;--paper:#faf9f5;--olive:#657052;--line:#e5e3d9}
+body{background:var(--paper);color:var(--ink)}
+.nav{height:82px;padding-inline:8%;background:#faf9f5eF;backdrop-filter:blur(14px);position:relative;z-index:3}
+.brand{font-size:24px;letter-spacing:-1.4px}.brand-mark{width:34px;height:34px;background:#657052}
+.nav-links{gap:34px;font-size:12px}.nav-links a,.owner-link{transition:color .2s}.nav-links a:hover,.owner-link:hover{color:var(--olive)}
+.hero{padding:86px 8% 96px;min-height:650px;grid-template-columns:1.04fr .96fr;gap:6%}
+.hero h1{font-size:clamp(62px,6.7vw,94px);line-height:.99;letter-spacing:-4px;margin:28px 0 24px}
+.hero-text{font-size:15px;line-height:1.9;max-width:420px}
+.hero-visual{height:490px;padding:0 25px 22px 0}.hero-photo{border-radius:48% 48% 4px 4px;box-shadow:0 28px 65px #20251f16}
+.photo-note{left:-48px;bottom:4px;padding:20px 26px}
+.search-panel{border:1px solid #e2e0d5;padding:8px;box-shadow:0 18px 50px #20251f0d;border-radius:3px}
+.search-field,.area-field{height:50px}.search-button{padding:17px 23px;letter-spacing:.2px}
+.intro-strip{padding:27px 8%}.intro-strip p{font-size:22px}
+.discover{padding:104px 8% 112px}.section-head h2,.manifesto h2{font-size:58px;letter-spacing:-2px}
+.filters{gap:30px;margin-top:42px}.filters span{transition:color .2s}
+.cafe-grid{gap:43px 25px}.cafe-image{height:275px;border-radius:2px;transition:transform .35s}.cafe-card{min-width:0}.cafe-card:hover .cafe-image{transform:translateY(-4px)}
+.cafe-info h3{font-size:24px}.cafe-top{font-size:10px}.cafe-bottom{font-size:10px}
+.save{width:39px;height:39px}.manifesto{padding:92px 14%;background:#efefe7}.manifesto-symbol{border-color:#c4c9b8;color:#657052}
+footer{padding:34px 8%;border-top:1px solid var(--line)}
+@media(max-width:800px){.hero{padding:58px 6%;min-height:auto}.hero h1{font-size:64px}.hero-visual{height:380px}.discover{padding:72px 6%}.cafe-image{height:225px}.section-head h2,.manifesto h2{font-size:45px}}
+@media(max-width:520px){.hero{padding-top:48px}.hero h1{font-size:57px;letter-spacing:-2.8px}.hero-visual{height:310px}.photo-note{left:-20px;padding:15px 18px}.discover{padding-top:62px}.cafe-image{height:260px}.intro-strip p{font-size:17px}}

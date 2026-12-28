@@ -23,7 +23,7 @@ export default function Home() {
     return textMatch && categoryMatch && (area === 'Svi delovi grada' || c.area === area) && (!savedOnly || saved.includes(c.name))
   }), [query, area, category, savedOnly, saved])
   return <main>
-    <nav className="nav"><a className="brand" href="#"><span className="brand-mark">p.</span> popinesto<span className="brand-dot">.</span></a><div className="nav-links"><a href="#otkrij">Otkrij kafiće</a><a href="#kako-radi">Kako funkcioniše</a></div><a className="owner-link" href="mailto:partneri@popinesto.rs">Za vlasnike lokala <span>↗</span></a></nav>
+    <nav className="nav"><a className="brand" href="#"><span className="brand-mark">p.</span> popinesto<span className="brand-dot">.</span></a><div className="nav-links"><a href="#otkrij">Otkrij kafiće</a><a href="#kako-radi">Kako funkcioniše</a></div><a className="owner-link" href="/registracija">Za vlasnike lokala <span>↗</span></a></nav>
     <section className="hero">
       <div className="hero-copy"><div className="eyebrow"><span className="eyebrow-line"/> BEOGRAD, NA TVOJ NAČIN</div><h1>Pronađi mesto<br/>koje <em>ti prija.</em></h1><p className="hero-text">Od prve jutarnje kafe do poslednjeg razgovora. Otkrij kafiće koji odgovaraju tvom ritmu.</p>
         <div className="search-panel"><label className="search-field"><span>⌕</span><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Naziv kafića, atmosfera, kafa..."/></label><label className="area-field"><span>⌖</span><select value={area} onChange={e=>setArea(e.target.value)}><option>Svi delovi grada</option><option>Vračar</option><option>Dorćol</option><option>Savamala</option><option>Centar</option></select></label><a className="search-button" href="#otkrij">Istraži <span>↗</span></a></div>

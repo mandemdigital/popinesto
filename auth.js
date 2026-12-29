@@ -52,7 +52,7 @@
   const form=e.target.closest("[data-cafe-profile]");if(!form)return;
   e.preventDefault();const button=form.querySelector('button[type="submit"]'),msg=form.querySelector("[data-profile-message]"),fd=new FormData(form);
   button.disabled=true;button.textContent="Čuvam...";
-  const gallery=[...new Set(String(fd.get("gallery_image_urls")||"").split(/\\r?\\n/).map(x=>x.trim()).filter(Boolean))].slice(0,12);
+  const gallery=[...new Set(String(fd.get("gallery_image_urls")||"").split(/\r?\n/).map(x=>x.trim()).filter(Boolean))].slice(0,12);
   const validUrl=x=>{try{const u=new URL(x);return ["https:","http:"].includes(u.protocol)}catch{return false}};
   if(gallery.some(x=>!validUrl(x))){msg.textContent="Svaka fotografija mora imati ispravan http ili https URL.";msg.className="form-message error";button.disabled=false;button.textContent="Sačuvaj podatke ↗";return}
   const payload={address:String(fd.get("address")||"").trim(),instagram:String(fd.get("instagram")||"").trim()||null,facebook:String(fd.get("facebook")||"").trim()||null,tiktok:String(fd.get("tiktok")||"").trim()||null,gallery_image_urls:gallery};

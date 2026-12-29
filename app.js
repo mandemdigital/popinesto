@@ -29,8 +29,22 @@ function render(){
  const fb=document.querySelector('[data-filter="favorites"]');if(fb)fb.textContent="Sačuvana mesta ("+favorites.length+")";
 }
 async function loadCafes(){
- if(client){const {data,error}=await client.from("cafes").select("id,name,slug,description,address,neighborhood,website,phone,cover_image_url,price_level,opening_hours,category").eq("status","published").order("name");if(!error&&data?.length){cafes=data;render();return}}
- cafes=fallbackCafes;render();
+ const status=document.getElementById("resultCount");
+ try{
+  if(!client) throw new Error("Supabase klijent nije učitan. Proveri CDN skriptu i konfiguraciju.");
+  const {data,error}=await client.from("cafes").select("*").eq("status","published").order("name",{ascending:true}).range(0,999);
+  if(error) throw error;
+  if(!Array.isArray(data)||data.length===0) throw new Error("Supabase je vratio prazan katalog.");
+  cafes=data.map(c=>({...c,neighborhood:c.neighborhood||c.address||"Beograd"}));
+  render();
+ }catch(error){
+  console.error("PopiNesto katalog nije učitan iz Supabase-a:",error);
+  cafes=fallbackCafes;
+  render();
+  if(status) status.textContent="Katalog trenutno nije dostupan — pokušaj ponovo kasnije."; 
+  const note=document.querySelector(".demo-note");
+  if(note) note.textContent="Podaci o lokalima se trenutno ne učitavaju. Osveži stranicu za novi pokušaj."; 
+ }
 }
 document.getElementById("searchForm").addEventListener("submit",e=>{e.preventDefault();query=document.getElementById("searchInput").value.trim();area=document.getElementById("areaSelect").value;currentPage=1;render();document.getElementById("otkrij").scrollIntoView({behavior:"smooth"})});
 document.getElementById("filters").addEventListener("click",e=>{const b=e.target.closest("button[data-filter]");if(!b)return;activeFilter=b.dataset.filter;currentPage=1;document.querySelectorAll(".filters button").forEach(x=>x.classList.toggle("active",x===b));render()});

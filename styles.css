@@ -71,3 +71,10 @@
 .cafe-profile-form input,.cafe-profile-form textarea{width:100%;padding:12px;border:1px solid var(--line);background:#fbfaf7;font:12px "DM Sans"}
 .cafe-profile-form textarea{resize:vertical}
 .cafe-profile-form .button{min-height:44px}
+
+/* Social media icon links */
+.social-links{display:flex;align-items:center;gap:12px;margin-top:20px}
+.social-icon{width:43px;height:43px;display:grid;place-items:center;border:1px solid var(--line);border-radius:50%;background:#fff;color:var(--olive);transition:background .2s,color .2s,transform .2s}
+.social-icon:hover{background:var(--olive);color:#fff;transform:translateY(-2px)}
+.social-icon svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.social-icon svg .social-fill{fill:currentColor;stroke:none}

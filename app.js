@@ -13,7 +13,7 @@ const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&
 const grid=document.getElementById("cafeGrid");
 const client=window.supabase&&window.POPINESTO_CONFIG?window.supabase.createClient(window.POPINESTO_CONFIG.supabaseUrl,window.POPINESTO_CONFIG.supabaseAnonKey):null;
 const STORAGE_KEY="popinesto:favorites";
-let cafes=[],activeFilter="all",query="",area="",price="",favorites=[],currentPage=1,amenities=[],amenityLinks={},selectedAmenity="",currentUser=null;
+let cafes=[],activeFilter="all",query="",area="",price="",favorites=[],currentPage=1,amenities=[],amenityLinks={},selectedAmenity="";
 const PAGE_SIZE=15;
 try{favorites=JSON.parse(localStorage.getItem(STORAGE_KEY)||"[]")}catch{}
 function render(){
@@ -38,9 +38,8 @@ async function loadCafes(){
   if(error) throw error;
   if(!Array.isArray(data)||data.length===0) throw new Error("Supabase je vratio prazan katalog.");
   cafes=data.map(c=>({...c,neighborhood:c.neighborhood||c.address||"Beograd"}));
-  const [ar,lr,ur]=await Promise.all([client.from("amenities").select("id,name,slug,icon").order("name"),client.from("cafe_amenities").select("cafe_id,amenity_id"),client.auth.getUser()]);
-  if(ar.error)throw ar.error;if(lr.error)throw lr.error;amenities=ar.data||[];amenityLinks={};(lr.data||[]).forEach(x=>{if(!amenityLinks[x.cafe_id])amenityLinks[x.cafe_id]=[];amenityLinks[x.cafe_id].push(x.amenity_id)});currentUser=ur.data.user||null;
-  if(currentUser){const {data:favs,error:favError}=await client.from("favorites").select("cafe_id").eq("user_id",currentUser.id);if(favError)throw favError;favorites=[...new Set([...favorites,...(favs||[]).map(f=>cafes.find(c=>c.id===f.cafe_id)?.slug).filter(Boolean)])];}
+  const [ar,lr]=await Promise.all([client.from("amenities").select("id,name,slug,icon").order("name"),client.from("cafe_amenities").select("cafe_id,amenity_id")]);
+  if(ar.error)throw ar.error;if(lr.error)throw lr.error;amenities=ar.data||[];amenityLinks={};(lr.data||[]).forEach(x=>{if(!amenityLinks[x.cafe_id])amenityLinks[x.cafe_id]=[];amenityLinks[x.cafe_id].push(x.amenity_id)});
   render();
  }catch(error){
   console.error("PopiNesto katalog nije učitan iz Supabase-a:",error);
@@ -55,5 +54,5 @@ document.getElementById("searchForm").addEventListener("submit",e=>{e.preventDef
 document.getElementById("amenitySelect")?.addEventListener("change",e=>{selectedAmenity=e.target.value;currentPage=1;render()});
 document.getElementById("filters").addEventListener("click",e=>{const b=e.target.closest("button[data-filter]");if(!b)return;activeFilter=b.dataset.filter;currentPage=1;document.querySelectorAll(".filters button").forEach(x=>x.classList.toggle("active",x===b));render()});
 document.getElementById("pagination")?.addEventListener("click",e=>{const b=e.target.closest("button[data-page]");if(!b||b.disabled)return;currentPage=Number(b.dataset.page);render();document.getElementById("otkrij").scrollIntoView({behavior:"smooth",block:"start"})});
-grid.addEventListener("click",async e=>{const b=e.target.closest("[data-favorite]");if(!b)return;e.preventDefault();const slug=b.dataset.favorite,wasSaved=favorites.includes(slug),cafe=cafes.find(c=>c.slug===slug);favorites=wasSaved?favorites.filter(x=>x!==slug):[...favorites,slug];try{localStorage.setItem(STORAGE_KEY,JSON.stringify(favorites))}catch{}render();if(currentUser&&cafe&&cafe.id){const result=wasSaved?await client.from("favorites").delete().eq("user_id",currentUser.id).eq("cafe_id",cafe.id):await client.from("favorites").insert({user_id:currentUser.id,cafe_id:cafe.id});if(result.error)console.warn("Omiljeni lokal nije sinhronizovan:",result.error.message)}});
+grid.addEventListener("click",e=>{const b=e.target.closest("[data-favorite]");if(!b)return;e.preventDefault();const slug=b.dataset.favorite;favorites=favorites.includes(slug)?favorites.filter(x=>x!==slug):[...favorites,slug];try{localStorage.setItem(STORAGE_KEY,JSON.stringify(favorites))}catch{}render()});
 loadCafes();

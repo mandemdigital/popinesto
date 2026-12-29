@@ -71,6 +71,11 @@
   if(error){b.disabled=false;alert("Promena statusa nije uspela: "+error.message);return}
   loadDashboard();
  });
+ const notifyButton=document.getElementById("enableNotifications");
+ if(notifyButton&&("Notification" in window)){notifyButton.hidden=false;notifyButton.addEventListener("click",async()=>{const permission=await Notification.requestPermission();notifyButton.textContent=permission==="granted"?"Obaveštenja uključena":permission==="denied"?"Obaveštenja blokirana":"Uključi obaveštenja";});}
+ let knownPending=new Set(),notificationPrimed=false;
+ async function checkNewReservations(){if(!client||!("Notification" in window)||Notification.permission!=="granted")return;const result=await client.auth.getUser();const user=result.data.user;if(!user)return;const ownedResult=await client.from("cafes").select("id,name").eq("owner_id",user.id);const owned=ownedResult.data;if(!owned||!owned.length)return;const pendingResult=await client.from("reservations").select("id,cafe_id,guest_name,reservation_date,reservation_time").in("cafe_id",owned.map(c=>c.id)).eq("status","pending").gte("reservation_date",new Date().toISOString().slice(0,10)).order("created_at",{ascending:false}).limit(30);const pending=pendingResult.data;if(pendingResult.error||!pending)return;const current=new Set(pending.map(r=>r.id));if(notificationPrimed){for(const r of pending){if(!knownPending.has(r.id)){const cafe=owned.find(c=>c.id===r.cafe_id);new Notification("Nova rezervacija — "+(cafe?cafe.name:"PopiNesto"),{body:r.guest_name+" · "+r.reservation_date+" u "+String(r.reservation_time).slice(0,5)});}}}knownPending=current;notificationPrimed=true;}
+ checkNewReservations();setInterval(checkNewReservations,45000);
  const logout=document.getElementById("logoutButton");
  if(logout)logout.addEventListener("click",async()=>{if(client)await client.auth.signOut();location.href="index.html"});
  function statusLabel(s){return ({pending:"ČEKA POTVRDU",confirmed:"POTVRĐENA",declined:"ODBIJENA",cancelled:"OTKAZANA",completed:"ZAVRŠENA",published:"OBJAVLJEN",rejected:"ODBIJEN",suspended:"SUSPENDOVAN"})[s]||String(s||"").toUpperCase()}

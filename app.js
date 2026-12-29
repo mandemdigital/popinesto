@@ -6,8 +6,9 @@ const fallbackCafes=[
  {name:"Kafa i Priča",slug:"kafa-i-prica",neighborhood:"Centar",description:"Demonstracioni profil: coffee and brunch mesto za svakodnevna okupljanja i opušten doručak.",price_level:3,cover_image_url:"https://images.unsplash.com/photo-1554118811-1e0d58224f24?auto=format&fit=crop&w=900&q=85",kind:"social"},
  {name:"Mali Kadar",slug:"mali-kadar",neighborhood:"Dorćol",description:"Demonstracioni profil: miran cafe koncept za duža popodneva i rad uz kafu.",price_level:3,cover_image_url:"https://images.unsplash.com/photo-1493857671505-72967e2e2760?auto=format&fit=crop&w=900&q=85",kind:"work"}
 ];
-const kindFor=c=>({ "atelier-coffee":"specialty","zrno-studio":"specialty","mali-ritual":"social","dvoriste-21":"garden","kafa-i-prica":"social","mali-kadar":"work" }[c.slug]||"all");
-const tagFor=c=>({specialty:"Za ljubitelje dobre kafe",garden:"Bašta i predah",social:"Za druženje",work:"Za rad i fokus"}[kindFor(c)]||"Otkrij mesto");
+const kindFor=c=>c.category||({ "atelier-coffee":"specialty","zrno-studio":"specialty","mali-ritual":"social","dvoriste-21":"garden","kafa-i-prica":"cafe","mali-kadar":"work" }[c.slug]||"cafe");
+const categoryLabels={specialty:"Specialty kafa",cafe:"Kafić",garden:"Bašta i terasa",work:"Za rad",social:"Za druženje",cocktail:"Koktel bar",pub:"Pab",lounge:"Lounge bar"};
+const tagFor=c=>categoryLabels[kindFor(c)]||"Otkrij mesto";
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const grid=document.getElementById("cafeGrid");
 const client=window.supabase&&window.POPINESTO_CONFIG?window.supabase.createClient(window.POPINESTO_CONFIG.supabaseUrl,window.POPINESTO_CONFIG.supabaseAnonKey):null;
@@ -21,7 +22,7 @@ function render(){
  const fb=document.querySelector('[data-filter="favorites"]');if(fb)fb.textContent="Sačuvana mesta ("+favorites.length+")";
 }
 async function loadCafes(){
- if(client){const {data,error}=await client.from("cafes").select("id,name,slug,description,address,neighborhood,website,phone,cover_image_url,price_level,opening_hours").eq("status","published").order("name");if(!error&&data?.length){cafes=data;render();return}}
+ if(client){const {data,error}=await client.from("cafes").select("id,name,slug,description,address,neighborhood,website,phone,cover_image_url,price_level,opening_hours,category").eq("status","published").order("name");if(!error&&data?.length){cafes=data;render();return}}
  cafes=fallbackCafes;render();
 }
 document.getElementById("searchForm").addEventListener("submit",e=>{e.preventDefault();query=document.getElementById("searchInput").value.trim();area=document.getElementById("areaSelect").value;render();document.getElementById("otkrij").scrollIntoView({behavior:"smooth"})});

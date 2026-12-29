@@ -13,19 +13,27 @@ const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&
 const grid=document.getElementById("cafeGrid");
 const client=window.supabase&&window.POPINESTO_CONFIG?window.supabase.createClient(window.POPINESTO_CONFIG.supabaseUrl,window.POPINESTO_CONFIG.supabaseAnonKey):null;
 const STORAGE_KEY="popinesto:favorites";
-let cafes=[],activeFilter="all",query="",area="",favorites=[];
+let cafes=[],activeFilter="all",query="",area="",favorites=[],currentPage=1;
+const PAGE_SIZE=15;
 try{favorites=JSON.parse(localStorage.getItem(STORAGE_KEY)||"[]")}catch{}
 function render(){
  const list=cafes.filter(c=>(activeFilter==="all"||(activeFilter==="favorites"?favorites.includes(c.slug):kindFor(c)===activeFilter))&&(!area||c.neighborhood===area)&&[c.name,c.neighborhood,c.description].join(" ").toLocaleLowerCase("sr").includes(query.toLocaleLowerCase("sr")));
+ const pageCount=Math.max(1,Math.ceil(list.length/PAGE_SIZE));
+ currentPage=Math.min(Math.max(1,currentPage),pageCount);
+ const first=(currentPage-1)*PAGE_SIZE;
+ const pageItems=list.slice(first,first+PAGE_SIZE);
  document.getElementById("resultCount").textContent=list.length+" "+(list.length===1?"mesto":"mesta");
- grid.innerHTML=list.length?list.map(c=>{const saved=favorites.includes(c.slug);const photo=c.cover_image_url||fallbackCafes.find(x=>x.slug===c.slug)?.cover_image_url||"";return `<article class="cafe-card"><div class="cafe-image-wrap"><a class="cafe-image-link" href="lokal.html?slug=${encodeURIComponent(c.slug)}" aria-label="Pogledaj lokal ${esc(c.name)}"><img src="${esc(photo)}" alt="Ambijent lokala ${esc(c.name)}" loading="lazy"><span class="tag">${esc(tagFor(c))}</span></a><button class="favorite-button${saved?" is-saved":""}" type="button" data-favorite="${esc(c.slug)}" aria-label="${saved?"Ukloni iz sačuvanih":"Sačuvaj"}: ${esc(c.name)}" aria-pressed="${saved}">${saved?"♥":"♡"}</button></div><div class="cafe-info"><div class="cafe-meta"><span>${esc(c.neighborhood||"Beograd")} · Beograd</span><span>✳ ${"€".repeat(c.price_level||2)}</span></div><h3><a href="lokal.html?slug=${encodeURIComponent(c.slug)}">${esc(c.name)}</a></h3><p class="cafe-short">${esc(c.description||"Detalji o lokalu.")}</p><div class="cafe-bottom"><span>PopiNesto izbor</span><a href="lokal.html?slug=${encodeURIComponent(c.slug)}">Pogledaj lokal ↗</a></div></div></article>`}).join(""):'<p class="empty">Nema rezultata. Pokušaj sa drugim pojmom ili delom grada.</p>';
+ grid.innerHTML=pageItems.length?pageItems.map(c=>{const saved=favorites.includes(c.slug);const photo=c.cover_image_url||fallbackCafes.find(x=>x.slug===c.slug)?.cover_image_url||"";return `<article class="cafe-card"><div class="cafe-image-wrap"><a class="cafe-image-link" href="lokal.html?slug=${encodeURIComponent(c.slug)}" aria-label="Pogledaj lokal ${esc(c.name)}"><img src="${esc(photo)}" alt="Ambijent lokala ${esc(c.name)}" loading="lazy"><span class="tag">${esc(tagFor(c))}</span></a><button class="favorite-button${saved?" is-saved":""}" type="button" data-favorite="${esc(c.slug)}" aria-label="${saved?"Ukloni iz sačuvanih":"Sačuvaj"}: ${esc(c.name)}" aria-pressed="${saved}">${saved?"♥":"♡"}</button></div><div class="cafe-info"><div class="cafe-meta"><span>${esc(c.neighborhood||"Beograd")} · Beograd</span><span>✳ ${"€".repeat(c.price_level||2)}</span></div><h3><a href="lokal.html?slug=${encodeURIComponent(c.slug)}">${esc(c.name)}</a></h3><p class="cafe-short">${esc(c.description||"Detalji o lokalu.")}</p><div class="cafe-bottom"><span>PopiNesto izbor</span><a href="lokal.html?slug=${encodeURIComponent(c.slug)}">Pogledaj lokal ↗</a></div></div></article>`).join(""):'<p class="empty">Nema rezultata. Pokušaj sa drugim pojmom ili delom grada.</p>';
+ const pagination=document.getElementById("pagination");
+ if(pagination){pagination.innerHTML=pageCount>1?`<button type="button" data-page="${currentPage-1}" ${currentPage===1?"disabled":""} aria-label="Prethodna strana">← Prethodna</button><span>Strana ${currentPage} od ${pageCount}</span><button type="button" data-page="${currentPage+1}" ${currentPage===pageCount?"disabled":""} aria-label="Sledeća strana">Sledeća →</button>`:"";pagination.hidden=pageCount<=1;}
  const fb=document.querySelector('[data-filter="favorites"]');if(fb)fb.textContent="Sačuvana mesta ("+favorites.length+")";
 }
 async function loadCafes(){
  if(client){const {data,error}=await client.from("cafes").select("id,name,slug,description,address,neighborhood,website,phone,cover_image_url,price_level,opening_hours,category").eq("status","published").order("name");if(!error&&data?.length){cafes=data;render();return}}
  cafes=fallbackCafes;render();
 }
-document.getElementById("searchForm").addEventListener("submit",e=>{e.preventDefault();query=document.getElementById("searchInput").value.trim();area=document.getElementById("areaSelect").value;render();document.getElementById("otkrij").scrollIntoView({behavior:"smooth"})});
-document.getElementById("filters").addEventListener("click",e=>{const b=e.target.closest("button[data-filter]");if(!b)return;activeFilter=b.dataset.filter;document.querySelectorAll(".filters button").forEach(x=>x.classList.toggle("active",x===b));render()});
+document.getElementById("searchForm").addEventListener("submit",e=>{e.preventDefault();query=document.getElementById("searchInput").value.trim();area=document.getElementById("areaSelect").value;currentPage=1;render();document.getElementById("otkrij").scrollIntoView({behavior:"smooth"})});
+document.getElementById("filters").addEventListener("click",e=>{const b=e.target.closest("button[data-filter]");if(!b)return;activeFilter=b.dataset.filter;currentPage=1;document.querySelectorAll(".filters button").forEach(x=>x.classList.toggle("active",x===b));render()});
+document.getElementById("pagination")?.addEventListener("click",e=>{const b=e.target.closest("button[data-page]");if(!b||b.disabled)return;currentPage=Number(b.dataset.page);render();document.getElementById("otkrij").scrollIntoView({behavior:"smooth",block:"start"})});
 grid.addEventListener("click",e=>{const b=e.target.closest("[data-favorite]");if(!b)return;e.preventDefault();const slug=b.dataset.favorite;favorites=favorites.includes(slug)?favorites.filter(x=>x!==slug):[...favorites,slug];try{localStorage.setItem(STORAGE_KEY,JSON.stringify(favorites))}catch{}render()});
 loadCafes();

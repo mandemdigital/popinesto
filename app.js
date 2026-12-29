@@ -27,6 +27,8 @@ function render(){
  const pagination=document.getElementById("pagination");
  if(pagination){pagination.innerHTML=pageCount>1?`<button type="button" data-page="${currentPage-1}" ${currentPage===1?"disabled":""} aria-label="Prethodna strana">← Prethodna</button><span>Strana ${currentPage} od ${pageCount}</span><button type="button" data-page="${currentPage+1}" ${currentPage===pageCount?"disabled":""} aria-label="Sledeća strana">Sledeća →</button>`:"";pagination.hidden=pageCount<=1;}
  const fb=document.querySelector('[data-filter="favorites"]');if(fb)fb.textContent="Sačuvana mesta ("+favorites.length+")";
+ const areaSelect=document.getElementById("areaSelect");if(areaSelect){const chosen=area;areaSelect.innerHTML="";const all=document.createElement("option");all.value="";all.textContent="Svi delovi grada";areaSelect.appendChild(all);[...new Set(cafes.map(c=>c.neighborhood).filter(Boolean))].sort((x,y)=>x.localeCompare(y,"sr")).forEach(n=>{const o=document.createElement("option");o.value=n;o.textContent=n;areaSelect.appendChild(o)});areaSelect.value=chosen;}
+ const amenitySelect=document.getElementById("amenitySelect");if(amenitySelect){const chosen=selectedAmenity;amenitySelect.innerHTML="";const all=document.createElement("option");all.value="";all.textContent="Sve pogodnosti";amenitySelect.appendChild(all);amenities.forEach(a=>{const o=document.createElement("option");o.value=a.id;o.textContent=a.name;amenitySelect.appendChild(o)});amenitySelect.value=chosen;}
 }
 async function loadCafes(){
  const status=document.getElementById("resultCount");

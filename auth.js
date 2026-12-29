@@ -29,7 +29,7 @@
    const now=new Date();
    const today=now.getFullYear()+"-"+String(now.getMonth()+1).padStart(2,"0")+"-"+String(now.getDate()).padStart(2,"0");
    await claimCafe(user);
-   const {data:cafes,error}=await client.from("cafes").select("id,name,slug,address,neighborhood,status,website").eq("owner_id",user.id).order("name");
+   const {data:cafes,error}=await client.from("cafes").select("id,name,slug,address,neighborhood,status,website,instagram,facebook,tiktok,gallery_image_urls").eq("owner_id",user.id).order("name");
    if(error)throw error;
    if(!cafes?.length){panel.innerHTML='<article><h2>Nema povezanog lokala</h2><p>Ovaj nalog još nije povezan sa lokalom. Obrati se PopiNesto administratoru.</p></article>';return}
    const blocks=await Promise.all(cafes.map(async cafe=>{
@@ -42,12 +42,25 @@
     const rows=reservations.data||[];
     const pending=rows.filter(r=>r.status==="pending").length;
     const reservationHtml=rows.length?rows.map(r=>`<article class="reservation-row"><div><h3>${esc(r.guest_name)} · ${r.party_size} ${r.party_size===1?"osoba":"osoba"}</h3><p>${esc(r.reservation_date)} u ${esc(String(r.reservation_time).slice(0,5))} · ${esc(r.guest_phone)}</p><p>${esc(r.note||"Bez napomene")} · Status: <b>${esc(statusLabel(r.status))}</b></p></div><div class="reservation-actions">${r.status==="pending"?'<button type="button" data-reservation="'+r.id+'" data-status="confirmed">Potvrdi</button><button type="button" data-reservation="'+r.id+'" data-status="declined">Odbij</button>':""}</div></article>`).join(""):'<p>Nema rezervacija za ovaj lokal.</p>';
-    return `<section class="owner-cafe"><article><span class="status">${esc(statusLabel(cafe.status))}</span><h2>${esc(cafe.name)}</h2><p>${esc(cafe.address||cafe.neighborhood||"Beograd")} · <a href="https://mandem.digital" target="_blank" rel="noopener">mandem.digital</a></p></article><div class="owner-stats"><div class="stat-card"><strong>${uniqueViews}</strong><span>Jedinstvenih pregleda (browsera)</span></div><div class="stat-card"><strong>${reservations.count||rows.length}</strong><span>Aktuelne rezervacije</span></div><div class="stat-card"><strong>${pending}</strong><span>Rezervacija na čekanju</span></div></div><h2>Rezervacije</h2>${reservationHtml}</section>`;
+    return `<section class="owner-cafe"><article><span class="status">${esc(statusLabel(cafe.status))}</span><h2>${esc(cafe.name)}</h2><p>${esc(cafe.address||cafe.neighborhood||"Beograd")} · <a href="https://mandem.digital" target="_blank" rel="noopener">mandem.digital</a></p></article><form class="cafe-profile-form" data-cafe-profile="${esc(cafe.id)}"><h2>Podaci o lokalu</h2><p>Dodaj adresu, društvene mreže i fotografije. Unesi URL svake fotografije u novi red (do 12).</p><label>Adresa lokala<input name="address" value="${esc(cafe.address||"")}" placeholder="Ulica i broj, Beograd"></label><label>Instagram URL<input name="instagram" type="url" value="${esc(cafe.instagram||"")}" placeholder="https://instagram.com/..."></label><label>Facebook URL<input name="facebook" type="url" value="${esc(cafe.facebook||"")}" placeholder="https://facebook.com/..."></label><label>TikTok URL<input name="tiktok" type="url" value="${esc(cafe.tiktok||"")}" placeholder="https://tiktok.com/@..."></label><label>Fotografije — URL po redu<textarea name="gallery_image_urls" rows="4" placeholder="https://...">${esc((cafe.gallery_image_urls||[]).join("\n"))}</textarea></label><button class="button" type="submit">Sačuvaj podatke ↗</button><p class="form-message" data-profile-message role="status"></p></form><div class="owner-stats"><div class="stat-card"><strong>${uniqueViews}</strong><span>Jedinstvenih pregleda (browsera)</span></div><div class="stat-card"><strong>${reservations.count||rows.length}</strong><span>Aktuelne rezervacije</span></div><div class="stat-card"><strong>${pending}</strong><span>Rezervacija na čekanju</span></div></div><h2>Rezervacije</h2>${reservationHtml}</section>`;
    }));
    panel.innerHTML=blocks.join("");
   }catch(err){document.getElementById("dashboardMessage").textContent="Nije moguće učitati statistiku: "+(err.message||"greška");}
  }
  if(panel)loadDashboard();
+ panel?.addEventListener("submit",async e=>{
+  const form=e.target.closest("[data-cafe-profile]");if(!form)return;
+  e.preventDefault();const button=form.querySelector('button[type="submit"]'),msg=form.querySelector("[data-profile-message]"),fd=new FormData(form);
+  button.disabled=true;button.textContent="Čuvam...";
+  const gallery=[...new Set(String(fd.get("gallery_image_urls")||"").split(/\\r?\\n/).map(x=>x.trim()).filter(Boolean))].slice(0,12);
+  const validUrl=x=>{try{const u=new URL(x);return ["https:","http:"].includes(u.protocol)}catch{return false}};
+  if(gallery.some(x=>!validUrl(x))){msg.textContent="Svaka fotografija mora imati ispravan http ili https URL.";msg.className="form-message error";button.disabled=false;button.textContent="Sačuvaj podatke ↗";return}
+  const payload={address:String(fd.get("address")||"").trim(),instagram:String(fd.get("instagram")||"").trim()||null,facebook:String(fd.get("facebook")||"").trim()||null,tiktok:String(fd.get("tiktok")||"").trim()||null,gallery_image_urls:gallery};
+  for(const key of ["instagram","facebook","tiktok"])if(payload[key]&&!validUrl(payload[key])){msg.textContent="Unesi ispravne URL adrese društvenih mreža.";msg.className="form-message error";button.disabled=false;button.textContent="Sačuvaj podatke ↗";return}
+  const {error}=await client.from("cafes").update(payload).eq("id",form.dataset.cafeProfile);
+  if(error){msg.textContent="Čuvanje nije uspelo: "+error.message;msg.className="form-message error"}else{msg.textContent="Podaci su sačuvani. Osveži javni profil lokala da vidiš izmene.";msg.className="form-message"}
+  button.disabled=false;button.textContent="Sačuvaj podatke ↗";
+ });
  panel?.addEventListener("click",async e=>{
   const b=e.target.closest("[data-reservation]");if(!b||!client)return;
   b.disabled=true;const id=b.dataset.reservation,status=b.dataset.status;

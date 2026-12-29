@@ -63,6 +63,7 @@
   if(error){msg.textContent="Čuvanje nije uspelo: "+error.message;msg.className="form-message error"}else{msg.textContent="Podaci su sačuvani. Osveži javni profil lokala da vidiš izmene.";msg.className="form-message"}
   button.disabled=false;button.textContent="Sačuvaj podatke ↗";
  });
+ panel?.addEventListener("change",async e=>{const input=e.target.closest("[data-amenity-id]");if(!input||!client)return;const host=input.closest("[data-amenities]"),msg=host?.parentElement.querySelector("[data-amenity-message]");input.disabled=true;try{if(input.checked){const result=await client.from("cafe_amenities").insert({cafe_id:host.dataset.amenities,amenity_id:input.dataset.amenityId});if(result.error&&result.error.code!=="23505")throw result.error;}else{const result=await client.from("cafe_amenities").delete().eq("cafe_id",host.dataset.amenities).eq("amenity_id",input.dataset.amenityId);if(result.error)throw result.error;}if(msg)msg.textContent="Pogodnosti su ažurirane.";}catch(err){input.checked=!input.checked;if(msg){msg.textContent="Izmena nije uspela: "+err.message;msg.className="form-message error";}}finally{input.disabled=false;}});
  panel?.addEventListener("click",async e=>{
   const b=e.target.closest("[data-reservation]");if(!b||!client)return;
   b.disabled=true;const id=b.dataset.reservation,status=b.dataset.status;

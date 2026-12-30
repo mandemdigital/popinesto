@@ -302,9 +302,10 @@ button,input,select,textarea{font:inherit}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 
 
-/* Izdvojeno za tebe: konačna traka sa jasnim početkom i krajem */
-.featured-marquee{overflow-x:auto;overflow-y:hidden;width:100%;mask-image:none;-webkit-overflow-scrolling:touch;scrollbar-width:thin;scrollbar-color:#b9b5aa transparent}
-.featured-track{display:flex;width:max-content;transform:none!important;animation:none!important;will-change:auto;cursor:grab;touch-action:pan-x}
+
+/* Izdvojeno za tebe: automatsko kretanje sa krajem i ručnim prevlačenjem */
+.featured-marquee{overflow:hidden;width:100%;mask-image:linear-gradient(90deg,transparent,#000 4%,#000 96%,transparent)}
+.featured-track{display:flex;width:max-content;will-change:transform;cursor:grab;user-select:none;-webkit-user-select:none;touch-action:pan-y}
 .featured-track:active{cursor:grabbing}
 .featured-group{display:flex;flex:0 0 auto;gap:16px;padding-right:16px}
 @media(max-width:600px){.featured-group{gap:11px;padding-right:11px}}

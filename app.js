@@ -16,6 +16,16 @@ const STORAGE_KEY="popinesto:favorites";
 let cafes=[],activeFilter="all",query="",area="",price="",favorites=[],currentPage=1,amenities=[],amenityLinks={},selectedAmenity="",ratingStats={},cafeMap=null;
 const PAGE_SIZE=15;
 try{favorites=JSON.parse(localStorage.getItem(STORAGE_KEY)||"[]")}catch{}
+function renderFeatured(){
+ const track=document.getElementById("featuredTrack");if(!track)return;
+ const shuffled=[...cafes].sort(()=>Math.random()-.5).slice(0,8);
+ if(!shuffled.length){track.innerHTML="";return}
+ const makeCards=items=>items.map(c=>{
+  const photo=c.cover_image_url||fallbackCafes.find(x=>x.slug===c.slug)?.cover_image_url||"";
+  return `<a class="featured-card" href="lokal.html?slug=${encodeURIComponent(c.slug)}"><img src="${esc(photo)}" alt="" loading="lazy"><span class="featured-card-shade"></span><span class="featured-card-name">${esc(c.name)}</span><span class="featured-card-arrow">↗</span></a>`;
+ }).join("");
+ track.innerHTML=`<div class="featured-group">${makeCards(shuffled)}</div><div class="featured-group" aria-hidden="true">${makeCards(shuffled)}</div>`;
+}
 function render(){
  const list=cafes.filter(c=>(activeFilter==="all"||(activeFilter==="favorites"?favorites.includes(c.slug):kindFor(c)===activeFilter))&&(!area||c.neighborhood===area)&&(!price||String(c.price_level||2)===price)&&(!selectedAmenity||(amenityLinks[c.id]||[]).includes(selectedAmenity))&&[c.name,c.neighborhood,c.description].join(" ").toLocaleLowerCase("sr").includes(query.toLocaleLowerCase("sr")));
  const pageCount=Math.max(1,Math.ceil(list.length/PAGE_SIZE));
@@ -41,11 +51,11 @@ async function loadCafes(){
   const [ar,lr]=await Promise.all([client.from("amenities").select("id,name,slug,icon").order("name"),client.from("cafe_amenities").select("cafe_id,amenity_id")]);
   if(ar.error)throw ar.error;if(lr.error)throw lr.error;amenities=ar.data||[];amenityLinks={};(lr.data||[]).forEach(x=>{if(!amenityLinks[x.cafe_id])amenityLinks[x.cafe_id]=[];amenityLinks[x.cafe_id].push(x.amenity_id)});
   const {data:reviewRows}=await client.from("reviews").select("cafe_id,rating").eq("status","published");ratingStats={};(reviewRows||[]).forEach(r=>{const s=ratingStats[r.cafe_id]||(ratingStats[r.cafe_id]={sum:0,count:0,avg:0});s.sum+=Number(r.rating);s.count++;s.avg=s.sum/s.count});
-  render();
+  render();renderFeatured();
  }catch(error){
   console.error("PopiNesto katalog nije učitan iz Supabase-a:",error);
   cafes=fallbackCafes;
-  ratingStats={};render();
+  ratingStats={};render();renderFeatured();
   if(status) status.textContent="Katalog trenutno nije dostupan — pokušaj ponovo kasnije."; 
   const note=document.querySelector(".demo-note");
   if(note) note.textContent="Podaci o lokalima se trenutno ne učitavaju. Osveži stranicu za novi pokušaj."; 

@@ -202,22 +202,21 @@
 .review-form input,.review-form select,.review-form textarea{width:100%;padding:12px;border:1px solid var(--line);background:#fbfaf7;font:13px "DM Sans"}
 @media(max-width:760px){.map-section{padding:48px 20px}.cafe-map{height:330px}.reviews-section{padding:48px 20px 60px}.reviews-section h2{font-size:35px}.reviews-layout{grid-template-columns:1fr;gap:22px}.review-form{padding:21px 17px}.profile-panel{padding:18px 16px}}
 
-/* Istaknuti lokali — neprekidna traka koja klizi s desna na levo */
-.featured-section{padding:30px 0 42px;overflow:hidden;border-bottom:1px solid var(--line);background:#f4f3ed}
-.featured-heading{padding:0 8% 17px;display:flex;align-items:center;justify-content:space-between;gap:15px}
-.featured-heading .eyebrow{margin:0}
-.featured-heading>span{font:15px "Playfair Display";color:var(--muted)}
-.featured-marquee{overflow-x:auto;width:100%;mask-image:none;scrollbar-width:none}.featured-marquee::-webkit-scrollbar{display:none}
-.featured-track{display:flex;width:max-content;cursor:grab;user-select:none;-webkit-user-select:none}
-.featured-group{display:flex;flex:0 0 auto;width:max-content;min-width:max-content;gap:16px;padding-right:16px}
-.featured-card{position:relative;display:block;flex:0 0 235px;height:145px;overflow:hidden;border-radius:3px;background:#d9d8cf;color:white}
-.featured-card img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .45s}
-.featured-card:hover img{transform:scale(1.07)}
-.featured-card-shade{position:absolute;inset:0;background:linear-gradient(0deg,#111b 0%,transparent 75%)}
-.featured-card-name{position:absolute;left:15px;bottom:14px;font:17px "Playfair Display";text-shadow:0 1px 5px #0008}
-.featured-card-arrow{position:absolute;right:13px;bottom:13px;font-size:15px}
 
-@media(max-width:600px){.featured-section{padding:23px 0 30px}.featured-heading{padding:0 20px 13px}.featured-heading>span{font-size:13px}.featured-card{flex-basis:190px;height:125px}.featured-group{gap:11px;padding-right:11px;width:max-content;min-width:max-content}.featured-track{cursor:grab}}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
@@ -239,8 +238,8 @@ button,input,select,textarea{font:inherit}
  .search select,.search #priceSelect{width:100%;min-width:0;min-height:48px;font-size:14px;padding:10px 8px;border-left:0}
  .search #priceSelect{border-top:1px solid var(--line)}
  .search .button{grid-column:1/-1;min-height:48px;margin-top:6px;font-size:13px}
- .featured-heading{align-items:flex-start;flex-direction:column;gap:5px}
- .featured-marquee{touch-action:auto}
+
+
  .intro{gap:12px}
  .discover,.map-section,.reviews-section{padding-left:20px;padding-right:20px}
  .section-heading{display:flex;align-items:flex-start;flex-direction:column;gap:10px}
@@ -307,18 +306,17 @@ button,input,select,textarea{font:inherit}
 
 
 /* Izdvojeno za tebe: automatsko kretanje sa krajem i ručnim prevlačenjem */
-.featured-marquee{overflow-x:auto;width:100%;mask-image:none;scrollbar-width:none}.featured-marquee::-webkit-scrollbar{display:none}
-.featured-track{display:flex;width:max-content;cursor:grab;user-select:none;-webkit-user-select:none}
 
-.featured-group{display:flex;flex:0 0 auto;width:max-content;min-width:max-content;gap:16px;padding-right:16px}
-@media(max-width:600px){.featured-group{gap:11px;padding-right:11px;width:max-content;min-width:max-content}}
+
+
+
+
 
 </style><link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/></head>
 <body>
 <header class="nav"><a class="brand" href="index.html"><img class="brand-logo" src="logo.svg" alt="PopiNesto"></a><nav><a href="#otkrij">Otkrij mesta</a><a href="#mapa">Mapa</a><a href="#kako-radi">Kako funkcioniše</a></nav><a class="owner-link" href="prijava.html">Prijava za vlasnike ↗</a></header>
 <main>
 <section class="hero"><div class="hero-copy"><p class="eyebrow">BEOGRAD, NA TVOJ NAČIN</p><h1>Pronađi mesto<br>koje <em>ti prija.</em></h1><p class="lead">Od prve jutarnje kafe do kasnog večernjeg izlaska. Otkrij kafiće, koktel barove, pabove i mesta za druženje.</p><form class="search" id="searchForm"><input id="searchInput" placeholder="Naziv lokala, kraj, atmosfera..." aria-label="Pretraga lokala"><select id="areaSelect" aria-label="Deo grada"><option value="">Svi delovi grada</option></select><select id="priceSelect" aria-label="Cenovni rang"><option value="">Sve cene</option><option value="1">Povoljno · €</option><option value="2">Srednje · €€</option><option value="3">Viši rang · €€€</option></select><button class="button" type="submit">Istraži ↗</button></form><p class="micro">✳ Pažljivo odabrana mesta　·　✳ Beograd, za početak</p></div><div class="hero-image"><img src="https://images.unsplash.com/photo-1442512595331-e89e73853f31?w=1200&q=85" alt="Prijatan ambijent lokala"><div class="image-note">✳ <span><b>Pronađi svoj ritam.</b><small>Dobro mesto menja dan.</small></span></div></div></section>
-<section class="featured-section" aria-label="Istaknuti lokali"><div class="featured-heading"><p class="eyebrow">IZDVOJENO ZA TEBE</p><span>Lokali koje vredi otkriti</span></div><div class="featured-marquee"><div class="featured-track" id="featuredTrack"></div></div></section>
 <section class="intro"><span>01 / OTKRIJ GRAD</span><p>Grad je pun dobrih mesta. <em>Hajde da pronađemo tvoje.</em></p><span>✳</span></section>
 <section class="discover" id="otkrij"><div class="section-heading"><div><p class="eyebrow">MESTA KOJA VREDE PAŽNJE</p><h2>Beograd, <em>po tvom ukusu.</em></h2></div><span class="muted" id="resultCount">Odabrana mesta</span></div><div class="discovery-extra"><select id="amenitySelect" aria-label="Pogodnosti"><option value="">Sve pogodnosti</option></select><span>Filtriraj po kraju, ceni, tipu lokala i pogodnostima.</span></div><div class="filters" id="filters"><button class="active" data-filter="all">Sva mesta</button><button data-filter="specialty">Dobra kafa</button><button data-filter="garden">Bašte i terase</button><button data-filter="work">Za rad</button><button data-filter="social">Za druženje</button><button data-filter="cocktail">Koktel barovi</button><button data-filter="pub">Pabovi</button><button data-filter="lounge">Lounge barovi</button><button data-filter="cafe">Kafići</button><button data-filter="favorites">♡ Sačuvana mesta (0)</button></div><div class="cafe-grid" id="cafeGrid"></div><nav class="pagination" id="pagination" aria-label="Stranice lokala" hidden></nav><p class="demo-note">Katalog je u demonstracionoj fazi. Lokali će biti prikazani kao provereni tek nakon potvrde podataka.</p></section>
 <section class="map-section" id="mapa"><div class="section-heading"><div><p class="eyebrow">PRONAĐI SVOJE MESTO</p><h2>Beograd na <em>mapi.</em></h2></div><span class="muted">Klikni na oznaku za detalje lokala.</span></div><div id="cafeMap" class="cafe-map" role="region" aria-label="Mapa lokala u Beogradu"></div><p class="map-caption">Mapa prikazuje lokacije za koje su unete koordinate. Demo lokali bez potvrđene adrese nisu prikazani.</p></section><section class="manifesto" id="kako-radi"><div class="manifesto-mark"><img src="logo.svg" alt="" /></div><div><p class="eyebrow">MESTO ZA SVAKI TRENUTAK</p><h2>Svako mesto ima<br>svoju <em>priču.</em></h2><p>Pronađi mesto koje ti odgovara — od omiljenog kafića za jutarnju kafu do bara za večernji izlazak. Sačuvaj svoja mesta i rezerviši sto direktno preko PopiNesto platforme.</p><a class="underlink" href="prijava.html">Vodiš lokal? Prijavi se ↗</a></div></section>
@@ -349,63 +347,6 @@ const STORAGE_KEY="popinesto:favorites";
 let cafes=[],activeFilter="all",query="",area="",price="",favorites=[],currentPage=1,amenities=[],amenityLinks={},selectedAmenity="",ratingStats={},cafeMap=null;
 const PAGE_SIZE=15;
 try{favorites=JSON.parse(localStorage.getItem(STORAGE_KEY)||"[]")}catch{}
-function renderFeatured(){
- const track=document.getElementById("featuredTrack");
- if(!track)return;
- const picks=[...cafes].sort(()=>Math.random()-.5).slice(0,8);
- if(!picks.length){track.innerHTML="";return}
- // Svaka polovina trake mora biti šira od ekrana, a obe polovine su iste.
- const half=[];
- while(half.length<20)half.push(...picks);
- const group=`<div class="featured-group">${half.map(c=>{
-  const fallback=fallbackCafes.find(x=>x.slug===c.slug)?.cover_image_url||"https://images.unsplash.com/photo-1445116572660-236099ec97a0?auto=format&fit=crop&w=900&q=85";
-  const photo=c.cover_image_url||fallback;
-  return `<a class="featured-card" href="lokal.html?slug=${encodeURIComponent(c.slug)}"><img src="${esc(photo)}" data-fallback="${esc(fallback)}" alt="" loading="eager"><span class="featured-card-shade"></span><span class="featured-card-name">${esc(c.name)}</span><span class="featured-card-arrow">↗</span></a>`;
- }).join("")}</div>`;
- track.innerHTML=group+group+group;
- track.querySelectorAll("img[data-fallback]").forEach(img=>img.addEventListener("error",()=>{img.src=img.dataset.fallback},{once:true}));
- initFeaturedCarousel(track);
-}
-function initFeaturedCarousel(track){
- const viewport=track.closest(".featured-marquee");
- track._stop?.abort();
- const controller=new AbortController(),signal=controller.signal;
- track._stop=controller;
- const width=()=>track.firstElementChild.getBoundingClientRect().width;
- let pos=width(),last=0,pausedUntil=0,touching=false,dragX=null,dragged=false;
- viewport.scrollLeft=pos;
- const pause=()=>{pausedUntil=performance.now()+900};
- viewport.addEventListener("touchstart",()=>{touching=true},{passive:true,signal});
- ["touchend","touchcancel"].forEach(t=>viewport.addEventListener(t,()=>{touching=false;pause()},{passive:true,signal}));
- viewport.addEventListener("wheel",pause,{passive:true,signal});
- viewport.addEventListener("scroll",()=>{
-  if(Math.abs(viewport.scrollLeft-pos)>2){pos=viewport.scrollLeft;pause()}
- },{passive:true,signal});
- // Prevlačenje mišem na računaru; prst koristi običan skrol.
- viewport.addEventListener("pointerdown",e=>{if(e.pointerType==="mouse"&&e.button===0){dragX=e.clientX;dragged=false}},{signal});
- window.addEventListener("pointermove",e=>{
-  if(dragX===null)return;
-  const dx=e.clientX-dragX;
-  if(!dragged&&Math.abs(dx)<5)return;
-  dragged=true;dragX=e.clientX;viewport.scrollLeft-=dx;
- },{signal});
- window.addEventListener("pointerup",()=>{dragX=null;pause()},{signal});
- viewport.addEventListener("dragstart",e=>e.preventDefault(),{signal});
- viewport.addEventListener("click",e=>{if(dragged){e.preventDefault();dragged=false}},{capture:true,signal});
- const frame=now=>{
-  if(signal.aborted)return;
-  const dt=Math.min((now-(last||now))/1000,.05);
-  last=now;
-  if(!touching&&dragX===null&&now>pausedUntil){
-   const w=width();
-   if(pos<w*.5)pos+=w;else if(pos>=w*1.5)pos-=w;
-   pos+=34*dt;
-   viewport.scrollLeft=pos;
-  }
-  requestAnimationFrame(frame);
- };
- requestAnimationFrame(frame);
-}
 function render(){
  const list=cafes.filter(c=>(activeFilter==="all"||(activeFilter==="favorites"?favorites.includes(c.slug):kindFor(c)===activeFilter))&&(!area||c.neighborhood===area)&&(!price||String(c.price_level||2)===price)&&(!selectedAmenity||(amenityLinks[c.id]||[]).includes(selectedAmenity))&&[c.name,c.neighborhood,c.description].join(" ").toLocaleLowerCase("sr").includes(query.toLocaleLowerCase("sr")));
  const pageCount=Math.max(1,Math.ceil(list.length/PAGE_SIZE));
@@ -431,11 +372,11 @@ async function loadCafes(){
   const [ar,lr]=await Promise.all([client.from("amenities").select("id,name,slug,icon").order("name"),client.from("cafe_amenities").select("cafe_id,amenity_id")]);
   if(ar.error)throw ar.error;if(lr.error)throw lr.error;amenities=ar.data||[];amenityLinks={};(lr.data||[]).forEach(x=>{if(!amenityLinks[x.cafe_id])amenityLinks[x.cafe_id]=[];amenityLinks[x.cafe_id].push(x.amenity_id)});
   const {data:reviewRows}=await client.from("reviews").select("cafe_id,rating").eq("status","published");ratingStats={};(reviewRows||[]).forEach(r=>{const s=ratingStats[r.cafe_id]||(ratingStats[r.cafe_id]={sum:0,count:0,avg:0});s.sum+=Number(r.rating);s.count++;s.avg=s.sum/s.count});
-  render();renderFeatured();
+  render();
  }catch(error){
   console.error("PopiNesto katalog nije učitan iz Supabase-a:",error);
   cafes=fallbackCafes;
-  ratingStats={};render();renderFeatured();
+  ratingStats={};render();
   if(status) status.textContent="Katalog trenutno nije dostupan — pokušaj ponovo kasnije."; 
   const note=document.querySelector(".demo-note");
   if(note) note.textContent="Podaci o lokalima se trenutno ne učitavaju. Osveži stranicu za novi pokušaj."; 

@@ -38,15 +38,18 @@ function initFeaturedCarousel(track){
  const frame=now=>{
   if(!lastTime)lastTime=now;
   const dt=Math.min((now-lastTime)/1000,.05);lastTime=now;
-  if(!pointerDown&&offset<maxOffset){offset=Math.min(maxOffset,offset+speed*dt);paint();}
-  if(!pointerDown&&offset>=maxOffset){track._featuredFrame=null;return;}
+  if(!pointerDown&&maxOffset>0){
+   offset+=speed*dt;
+   if(offset>=maxOffset){offset=0;paint();lastTime=now;track._featuredFrame=null;return;}
+   paint();
+  }
   track._featuredFrame=requestAnimationFrame(frame);
  };
  measure();
  if("ResizeObserver" in window){track._featuredResize?.disconnect();track._featuredResize=new ResizeObserver(measure);track._featuredResize.observe(viewport);track._featuredResize.observe(track);}
  viewport.addEventListener("pointerdown",e=>{if(e.pointerType==="mouse"&&e.button!==0)return;pointerDown=true;lastX=e.clientX;viewport.setPointerCapture?.(e.pointerId);});
  viewport.addEventListener("pointermove",e=>{if(!pointerDown)return;offset-=e.clientX-lastX;lastX=e.clientX;paint();});
- const finish=()=>{if(!pointerDown)return;pointerDown=false;lastTime=0;if(offset<maxOffset)track._featuredFrame=requestAnimationFrame(frame);};
+ const finish=()=>{if(!pointerDown)return;pointerDown=false;lastTime=0;if(offset>=maxOffset&&maxOffset>0){offset=0;paint();}if(!track._featuredFrame)track._featuredFrame=requestAnimationFrame(frame);};
  viewport.addEventListener("pointerup",finish);viewport.addEventListener("pointercancel",finish);
  viewport.addEventListener("click",e=>{if(Math.abs(e.clientX-lastX)>5)e.preventDefault();},true);
  track._featuredFrame=requestAnimationFrame(frame);

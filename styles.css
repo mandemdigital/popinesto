@@ -167,3 +167,34 @@
 .search #priceSelect{width:145px;border-left:1px solid var(--line)}.discovery-extra{display:flex;align-items:center;gap:14px;margin:18px 0 0;flex-wrap:wrap}.discovery-extra select{min-width:190px;padding:11px 13px;border:1px solid var(--line);background:#fff;color:var(--ink);font:11px "DM Sans"}.discovery-extra span{font-size:10px;color:var(--muted)}.partner-actions{display:flex;align-items:center;gap:16px}.owner-amenities{background:#fff;border:1px solid var(--line);padding:22px;margin:16px 0}.owner-amenities h2{font:25px "Playfair Display";margin:0 0 8px}.owner-amenities>p{font-size:11px;color:var(--muted);line-height:1.6}.amenity-checks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:15px 0}.amenity-checks label{display:flex;align-items:center;gap:9px;font-size:12px}.amenity-checks input{accent-color:var(--olive);width:17px;height:17px}@media(max-width:600px){.search #priceSelect{width:100%;border-left:0;border-top:1px solid var(--line);min-height:44px}.discovery-extra{display:grid;grid-template-columns:1fr}.discovery-extra select{width:100%;min-height:44px}.partner-actions{gap:12px}.amenity-checks{grid-template-columns:1fr 1fr}}
 
 .featured-tag{position:absolute;top:13px;left:13px;background:#697453;color:white;padding:8px 11px;font-size:9px;letter-spacing:.3px}
+
+
+/* Mapa lokala, cenovnik, radno vreme i recenzije */
+.map-section{padding:70px 8%;background:#f7f6f0}
+.cafe-map{height:440px;margin-top:28px;border:1px solid var(--line);z-index:0}
+.map-caption{font-size:10px;color:var(--muted);margin-top:12px}
+.card-rating-row{margin:8px 0 10px;min-height:16px}
+.card-rating{font-size:11px;color:#8b7041;font-weight:700}
+.card-rating small{font-size:10px;color:var(--muted);font-weight:400}
+.muted-rating{color:var(--muted);font-weight:400}
+.profile-panel{background:#fff;border:1px solid var(--line);padding:20px 22px;margin:20px 0;max-width:560px}
+.profile-panel h3{font:23px "Playfair Display";margin:0 0 14px}
+.hours-list,.menu-list{display:grid;gap:0}
+.hours-list>div,.menu-list>div{display:flex;justify-content:space-between;gap:14px;padding:9px 0;border-bottom:1px solid var(--line);font-size:11px}
+.hours-list strong,.menu-list strong{font-weight:600;text-align:right}
+.profile-panel>p{font-size:11px;line-height:1.7;color:var(--muted)}
+.reviews-section{padding:65px 8% 85px;background:#f7f6f0}
+.reviews-section h2{font:500 42px "Playfair Display";margin:8px 0}
+.reviews-section h2 em{color:var(--olive)}
+.reviews-layout{display:grid;grid-template-columns:1.1fr .9fr;gap:7%;align-items:start;margin-top:28px}
+.reviews-list{display:grid;gap:12px}
+.review-item{background:#fff;border:1px solid var(--line);padding:18px 20px}
+.review-top{display:flex;justify-content:space-between;gap:12px;font-size:12px}
+.review-top span{color:#9a783e;letter-spacing:1px}
+.review-item p{font-size:12px;line-height:1.7;color:var(--muted);margin:10px 0}
+.review-item small{font-size:10px;color:var(--muted)}
+.review-form{background:#fff;border:1px solid var(--line);padding:25px;display:grid;gap:13px}
+.review-form h3{font:26px "Playfair Display";margin:0}
+.review-form label{display:grid;gap:7px;font-size:11px;font-weight:600}
+.review-form input,.review-form select,.review-form textarea{width:100%;padding:12px;border:1px solid var(--line);background:#fbfaf7;font:13px "DM Sans"}
+@media(max-width:760px){.map-section{padding:48px 20px}.cafe-map{height:330px}.reviews-section{padding:48px 20px 60px}.reviews-section h2{font-size:35px}.reviews-layout{grid-template-columns:1fr;gap:22px}.review-form{padding:21px 17px}.profile-panel{padding:18px 16px}}

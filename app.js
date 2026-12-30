@@ -31,17 +31,17 @@ function initFeaturedCarousel(track){
  const viewport=track.closest(".featured-marquee");if(!viewport)return;
  if(track._featuredFrame)cancelAnimationFrame(track._featuredFrame);
  const first=track.querySelector(".featured-group");if(!first)return;
- let loopWidth=first.getBoundingClientRect().width,offset=0,velocity=0,lastTime=0,pointerDown=false,startX=0,lastX=0,lastMoveTime=0,dragged=false;
+ let loopWidth=first.getBoundingClientRect().width,maxOffset=0,offset=0,velocity=0,lastTime=0,pointerDown=false,startX=0,lastX=0,lastMoveTime=0,dragged=false;
  const baseSpeed=34;
  track.style.animation="none";track.style.transform="translate3d(0,0,0)";
- const wrap=()=>{if(loopWidth>0){offset=((offset%loopWidth)+loopWidth)%loopWidth}};
+ const measure=()=>{maxOffset=Math.max(0,track.scrollWidth-viewport.clientWidth)};measure();const wrap=()=>{if(maxOffset<=0){offset=0;return}if(offset>=maxOffset)offset=0;else if(offset<0)offset=maxOffset;};
  const frame=now=>{
   if(!lastTime)lastTime=now;
   const dt=Math.min((now-lastTime)/1000,.05);lastTime=now;
   if(!pointerDown){offset+=baseSpeed*dt+velocity*dt;velocity*=Math.pow(.12,dt);if(Math.abs(velocity)<.15)velocity=0;wrap();track.style.transform=`translate3d(${-offset}px,0,0)`;}
   track._featuredFrame=requestAnimationFrame(frame);
  };
- const resize=()=>{const previous=loopWidth;loopWidth=first.getBoundingClientRect().width;if(previous&&loopWidth)offset=offset/previous*loopWidth;wrap();};
+ const resize=()=>{loopWidth=first.getBoundingClientRect().width;measure();wrap();};
  if("ResizeObserver" in window){track._featuredResize=new ResizeObserver(resize);track._featuredResize.observe(first)}
  viewport.addEventListener("pointerdown",e=>{
   if(e.pointerType==="mouse"&&e.button!==0)return;

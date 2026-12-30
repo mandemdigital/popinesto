@@ -198,3 +198,22 @@
 .review-form label{display:grid;gap:7px;font-size:11px;font-weight:600}
 .review-form input,.review-form select,.review-form textarea{width:100%;padding:12px;border:1px solid var(--line);background:#fbfaf7;font:13px "DM Sans"}
 @media(max-width:760px){.map-section{padding:48px 20px}.cafe-map{height:330px}.reviews-section{padding:48px 20px 60px}.reviews-section h2{font-size:35px}.reviews-layout{grid-template-columns:1fr;gap:22px}.review-form{padding:21px 17px}.profile-panel{padding:18px 16px}}
+
+/* Istaknuti lokali — neprekidna traka koja klizi s desna na levo */
+.featured-section{padding:30px 0 42px;overflow:hidden;border-bottom:1px solid var(--line);background:#f4f3ed}
+.featured-heading{padding:0 8% 17px;display:flex;align-items:center;justify-content:space-between;gap:15px}
+.featured-heading .eyebrow{margin:0}
+.featured-heading>span{font:15px "Playfair Display";color:var(--muted)}
+.featured-marquee{overflow:hidden;width:100%;mask-image:linear-gradient(90deg,transparent,#000 4%,#000 96%,transparent)}
+.featured-track{display:flex;width:max-content;animation:featured-scroll 58s linear infinite}
+.featured-group{display:flex;gap:16px;padding-right:16px}
+.featured-card{position:relative;display:block;flex:0 0 235px;height:145px;overflow:hidden;border-radius:3px;background:#d9d8cf;color:white}
+.featured-card img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .45s}
+.featured-card:hover img{transform:scale(1.07)}
+.featured-card-shade{position:absolute;inset:0;background:linear-gradient(0deg,#111b 0%,transparent 75%)}
+.featured-card-name{position:absolute;left:15px;bottom:14px;font:17px "Playfair Display";text-shadow:0 1px 5px #0008}
+.featured-card-arrow{position:absolute;right:13px;bottom:13px;font-size:15px}
+.featured-marquee:hover .featured-track,.featured-marquee:focus-within .featured-track{animation-play-state:paused}
+@keyframes featured-scroll{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+@media(max-width:600px){.featured-section{padding:23px 0 30px}.featured-heading{padding:0 20px 13px}.featured-heading>span{font-size:13px}.featured-card{flex-basis:190px;height:125px}.featured-group{gap:11px;padding-right:11px}.featured-track{animation-duration:48s}}
+@media(prefers-reduced-motion:reduce){.featured-track{animation:none}}

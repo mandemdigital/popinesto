@@ -16,7 +16,10 @@
   const mapQuery=[cafe.name,cafe.address,cafe.neighborhood,"Beograd"].filter(Boolean).join(", ");
   const mapUrl="https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(mapQuery);
   const mapEmbed="https://www.google.com/maps?q="+encodeURIComponent(mapQuery)+"&output=embed";
-  const hours=cafe.opening_hours&&typeof cafe.opening_hours==="object"?Object.entries(cafe.opening_hours):[];
+  const dayOrder=["ponedeljak","utorak","sreda","četvrtak","petak","subota","nedelja"];
+  const dayAliases={"monday":"ponedeljak","tuesday":"utorak","wednesday":"sreda","thursday":"četvrtak","friday":"petak","saturday":"subota","sunday":"nedelja"};
+  const normalizeDay=day=>{const key=String(day).trim().toLocaleLowerCase("sr-RS");return dayAliases[key]||key};
+  const hours=cafe.opening_hours&&typeof cafe.opening_hours==="object"?Object.entries(cafe.opening_hours).sort(([a],[b])=>{const ai=dayOrder.indexOf(normalizeDay(a)),bi=dayOrder.indexOf(normalizeDay(b));return (ai<0?99:ai)-(bi<0?99:bi)}):[];
   const hoursHtml=hours.length?'<section class="profile-panel"><h3>Radno vreme</h3><div class="hours-list">'+hours.map(([day,time])=>'<div><span>'+esc(day)+'</span><strong>'+esc(time)+'</strong></div>').join("")+'</div></section>':'<section class="profile-panel"><h3>Radno vreme</h3><p>Radno vreme još nije potvrđeno.</p></section>';
   const menuItems=Array.isArray(cafe.menu_items)?cafe.menu_items:[];
   const menuHtml='<section class="profile-panel"><h3>Cenovnik i meni</h3>'+(menuItems.length?'<div class="menu-list">'+menuItems.map(item=>'<div><span>'+esc(item.name)+'</span><strong>'+esc(item.price||"")+'</strong></div>').join("")+'</div>':'<p>Cene nisu javno objavljene u dostupnom meniju. Pogledaj zvaničnu ponudu lokala.</p>')+(cafe.menu_url?'<a class="underlink" href="'+esc(safeUrl(cafe.menu_url))+'" target="_blank" rel="noopener noreferrer">Otvori zvanični meni ↗</a>':'')+'</section>';

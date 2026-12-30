@@ -207,8 +207,8 @@
 .featured-heading{padding:0 8% 17px;display:flex;align-items:center;justify-content:space-between;gap:15px}
 .featured-heading .eyebrow{margin:0}
 .featured-heading>span{font:15px "Playfair Display";color:var(--muted)}
-.featured-marquee{overflow:hidden;width:100%;mask-image:none}
-.featured-track{display:flex;width:max-content;will-change:transform;animation:featured-slide 130s linear infinite}
+.featured-marquee{overflow-x:auto;width:100%;mask-image:none;scrollbar-width:none}.featured-marquee::-webkit-scrollbar{display:none}
+.featured-track{display:flex;width:max-content;cursor:grab;user-select:none;-webkit-user-select:none}
 .featured-group{display:flex;flex:0 0 auto;width:max-content;min-width:max-content;gap:16px;padding-right:16px}
 .featured-card{position:relative;display:block;flex:0 0 235px;height:145px;overflow:hidden;border-radius:3px;background:#d9d8cf;color:white}
 .featured-card img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .45s}
@@ -240,7 +240,7 @@ button,input,select,textarea{font:inherit}
  .search #priceSelect{border-top:1px solid var(--line)}
  .search .button{grid-column:1/-1;min-height:48px;margin-top:6px;font-size:13px}
  .featured-heading{align-items:flex-start;flex-direction:column;gap:5px}
- .featured-marquee{touch-action:pan-y}
+ .featured-marquee{touch-action:auto}
  .intro{gap:12px}
  .discover,.map-section,.reviews-section{padding-left:20px;padding-right:20px}
  .section-heading{display:flex;align-items:flex-start;flex-direction:column;gap:10px}
@@ -307,14 +307,12 @@ button,input,select,textarea{font:inherit}
 
 
 /* Izdvojeno za tebe: automatsko kretanje sa krajem i ručnim prevlačenjem */
-.featured-marquee{overflow:hidden;width:100%;mask-image:none}
-.featured-track{display:flex;width:max-content;will-change:transform;animation:featured-slide 130s linear infinite}
+.featured-marquee{overflow-x:auto;width:100%;mask-image:none;scrollbar-width:none}.featured-marquee::-webkit-scrollbar{display:none}
+.featured-track{display:flex;width:max-content;cursor:grab;user-select:none;-webkit-user-select:none}
 
 .featured-group{display:flex;flex:0 0 auto;width:max-content;min-width:max-content;gap:16px;padding-right:16px}
 @media(max-width:600px){.featured-group{gap:11px;padding-right:11px;width:max-content;min-width:max-content}}
 
-@keyframes featured-slide{from{transform:translate3d(0,0,0)}to{transform:translate3d(-50%,0,0)}}
-@media(prefers-reduced-motion:reduce){.featured-track{animation:none!important}.featured-marquee{overflow-x:auto}}
 </style><link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/></head>
 <body>
 <header class="nav"><a class="brand" href="index.html"><img class="brand-logo" src="logo.svg" alt="PopiNesto"></a><nav><a href="#otkrij">Otkrij mesta</a><a href="#mapa">Mapa</a><a href="#kako-radi">Kako funkcioniše</a></nav><a class="owner-link" href="prijava.html">Prijava za vlasnike ↗</a></header>
@@ -364,9 +362,49 @@ function renderFeatured(){
   const photo=c.cover_image_url||fallback;
   return `<a class="featured-card" href="lokal.html?slug=${encodeURIComponent(c.slug)}"><img src="${esc(photo)}" data-fallback="${esc(fallback)}" alt="" loading="eager"><span class="featured-card-shade"></span><span class="featured-card-name">${esc(c.name)}</span><span class="featured-card-arrow">↗</span></a>`;
  }).join("")}</div>`;
- track.style.animationDuration=`${half.length*6.5}s`;
- track.innerHTML=group+group;
+ track.innerHTML=group+group+group;
  track.querySelectorAll("img[data-fallback]").forEach(img=>img.addEventListener("error",()=>{img.src=img.dataset.fallback},{once:true}));
+ initFeaturedCarousel(track);
+}
+function initFeaturedCarousel(track){
+ const viewport=track.closest(".featured-marquee");
+ track._stop?.abort();
+ const controller=new AbortController(),signal=controller.signal;
+ track._stop=controller;
+ const width=()=>track.firstElementChild.getBoundingClientRect().width;
+ let pos=width(),last=0,pausedUntil=0,touching=false,dragX=null,dragged=false;
+ viewport.scrollLeft=pos;
+ const pause=()=>{pausedUntil=performance.now()+900};
+ viewport.addEventListener("touchstart",()=>{touching=true},{passive:true,signal});
+ ["touchend","touchcancel"].forEach(t=>viewport.addEventListener(t,()=>{touching=false;pause()},{passive:true,signal}));
+ viewport.addEventListener("wheel",pause,{passive:true,signal});
+ viewport.addEventListener("scroll",()=>{
+  if(Math.abs(viewport.scrollLeft-pos)>2){pos=viewport.scrollLeft;pause()}
+ },{passive:true,signal});
+ // Prevlačenje mišem na računaru; prst koristi običan skrol.
+ viewport.addEventListener("pointerdown",e=>{if(e.pointerType==="mouse"&&e.button===0){dragX=e.clientX;dragged=false}},{signal});
+ window.addEventListener("pointermove",e=>{
+  if(dragX===null)return;
+  const dx=e.clientX-dragX;
+  if(!dragged&&Math.abs(dx)<5)return;
+  dragged=true;dragX=e.clientX;viewport.scrollLeft-=dx;
+ },{signal});
+ window.addEventListener("pointerup",()=>{dragX=null;pause()},{signal});
+ viewport.addEventListener("dragstart",e=>e.preventDefault(),{signal});
+ viewport.addEventListener("click",e=>{if(dragged){e.preventDefault();dragged=false}},{capture:true,signal});
+ const frame=now=>{
+  if(signal.aborted)return;
+  const dt=Math.min((now-(last||now))/1000,.05);
+  last=now;
+  if(!touching&&dragX===null&&now>pausedUntil){
+   const w=width();
+   if(pos<w*.5)pos+=w;else if(pos>=w*1.5)pos-=w;
+   pos+=34*dt;
+   viewport.scrollLeft=pos;
+  }
+  requestAnimationFrame(frame);
+ };
+ requestAnimationFrame(frame);
 }
 function render(){
  const list=cafes.filter(c=>(activeFilter==="all"||(activeFilter==="favorites"?favorites.includes(c.slug):kindFor(c)===activeFilter))&&(!area||c.neighborhood===area)&&(!price||String(c.price_level||2)===price)&&(!selectedAmenity||(amenityLinks[c.id]||[]).includes(selectedAmenity))&&[c.name,c.neighborhood,c.description].join(" ").toLocaleLowerCase("sr").includes(query.toLocaleLowerCase("sr")));

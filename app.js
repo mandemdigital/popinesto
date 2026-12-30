@@ -22,36 +22,42 @@ function renderFeatured(){
  const shuffled=[...cafes].sort(()=>Math.random()-.5).slice(0,8);
  if(!shuffled.length){track.innerHTML="";return}
  track.innerHTML=`<div class="featured-group">${shuffled.map(c=>{
-  const photo=c.cover_image_url||fallbackCafes.find(x=>x.slug===c.slug)?.cover_image_url||"";
-  return `<a class="featured-card" href="lokal.html?slug=${encodeURIComponent(c.slug)}"><img src="${esc(photo)}" alt="" loading="lazy"><span class="featured-card-shade"></span><span class="featured-card-name">${esc(c.name)}</span><span class="featured-card-arrow">↗</span></a>`;
+  const fallback=fallbackCafes.find(x=>x.slug===c.slug)?.cover_image_url||"https://images.unsplash.com/photo-1445116572660-236099ec97a0?auto=format&fit=crop&w=900&q=85";
+  const photo=c.cover_image_url||fallback;
+  return `<a class="featured-card" href="lokal.html?slug=${encodeURIComponent(c.slug)}"><img src="${esc(photo)}" data-fallback="${esc(fallback)}" alt="" loading="eager"><span class="featured-card-shade"></span><span class="featured-card-name">${esc(c.name)}</span><span class="featured-card-arrow">↗</span></a>`;
  }).join("")}</div>`;
+ track.querySelectorAll("img[data-fallback]").forEach(img=>img.addEventListener("error",()=>{if(img.src!==img.dataset.fallback)img.src=img.dataset.fallback;},{once:true}));
  initFeaturedCarousel(track);
 }
 function initFeaturedCarousel(track){
  const viewport=track.closest(".featured-marquee");
- if(!viewport)return;
+ const group=track.querySelector(".featured-group");
+ if(!viewport||!group)return;
  if(track._featuredFrame)cancelAnimationFrame(track._featuredFrame);
- let offset=0,maxOffset=0,lastTime=0,pointerDown=false,lastX=0;
+ track._featuredResize?.disconnect();
+ let offset=0,maxOffset=0,lastTime=0,pointerDown=false,lastX=0,dragged=false;
  const speed=34;
- const measure=()=>{maxOffset=Math.max(0,track.scrollWidth-viewport.clientWidth);offset=Math.min(offset,maxOffset);paint();};
+ const measure=()=>{
+  maxOffset=Math.max(0,group.getBoundingClientRect().width-viewport.clientWidth);
+  offset=Math.min(offset,maxOffset);
+  paint();
+ };
  const paint=()=>{offset=Math.max(0,Math.min(maxOffset,offset));track.style.transform=`translate3d(${-offset}px,0,0)`;};
  const frame=now=>{
   if(!lastTime)lastTime=now;
   const dt=Math.min((now-lastTime)/1000,.05);lastTime=now;
-  if(!pointerDown&&offset<maxOffset){
-   offset=Math.min(maxOffset,offset+speed*dt);
-   paint();
-  }
+  if(!pointerDown&&offset<maxOffset){offset=Math.min(maxOffset,offset+speed*dt);paint();}
   if(!pointerDown&&offset>=maxOffset){track._featuredFrame=null;return;}
   track._featuredFrame=requestAnimationFrame(frame);
  };
  measure();
- if("ResizeObserver" in window){track._featuredResize?.disconnect();track._featuredResize=new ResizeObserver(measure);track._featuredResize.observe(viewport);track._featuredResize.observe(track);}
- viewport.addEventListener("pointerdown",e=>{if(e.pointerType==="mouse"&&e.button!==0)return;pointerDown=true;lastX=e.clientX;viewport.setPointerCapture?.(e.pointerId);});
- viewport.addEventListener("pointermove",e=>{if(!pointerDown)return;offset-=e.clientX-lastX;lastX=e.clientX;paint();});
+ if("ResizeObserver" in window){track._featuredResize=new ResizeObserver(measure);track._featuredResize.observe(viewport);track._featuredResize.observe(group);}
+ viewport.addEventListener("pointerdown",e=>{if(e.pointerType==="mouse"&&e.button!==0)return;pointerDown=true;dragged=false;lastX=e.clientX;if(track._featuredFrame){cancelAnimationFrame(track._featuredFrame);track._featuredFrame=null;}viewport.setPointerCapture?.(e.pointerId);});
+ viewport.addEventListener("pointermove",e=>{if(!pointerDown)return;const dx=e.clientX-lastX;if(Math.abs(dx)>2)dragged=true;offset-=dx;lastX=e.clientX;paint();});
  const finish=()=>{if(!pointerDown)return;pointerDown=false;lastTime=0;if(offset<maxOffset&&!track._featuredFrame)track._featuredFrame=requestAnimationFrame(frame);};
- viewport.addEventListener("pointerup",finish);viewport.addEventListener("pointercancel",finish);
- viewport.addEventListener("click",e=>{if(Math.abs(e.clientX-lastX)>5)e.preventDefault();},true);
+ viewport.addEventListener("pointerup",finish);
+ viewport.addEventListener("pointercancel",finish);
+ viewport.addEventListener("click",e=>{if(dragged){e.preventDefault();e.stopPropagation();dragged=false;}},true);
  track._featuredFrame=requestAnimationFrame(frame);
 }
 function render(){

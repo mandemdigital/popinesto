@@ -25,6 +25,45 @@ function renderFeatured(){
   return `<a class="featured-card" href="lokal.html?slug=${encodeURIComponent(c.slug)}"><img src="${esc(photo)}" alt="" loading="lazy"><span class="featured-card-shade"></span><span class="featured-card-name">${esc(c.name)}</span><span class="featured-card-arrow">↗</span></a>`;
  }).join("");
  track.innerHTML=`<div class="featured-group">${makeCards(shuffled)}</div><div class="featured-group" aria-hidden="true">${makeCards(shuffled)}</div>`;
+ initFeaturedCarousel(track);
+}
+function initFeaturedCarousel(track){
+ const viewport=track.closest(".featured-marquee");if(!viewport)return;
+ if(track._featuredFrame)cancelAnimationFrame(track._featuredFrame);
+ const first=track.querySelector(".featured-group");if(!first)return;
+ let loopWidth=first.getBoundingClientRect().width,offset=0,velocity=0,lastTime=0,pointerDown=false,startX=0,lastX=0,lastMoveTime=0,dragged=false;
+ const baseSpeed=34;
+ track.style.animation="none";track.style.transform="translate3d(0,0,0)";
+ const wrap=()=>{if(loopWidth>0){offset=((offset%loopWidth)+loopWidth)%loopWidth}};
+ const frame=now=>{
+  if(!lastTime)lastTime=now;
+  const dt=Math.min((now-lastTime)/1000,.05);lastTime=now;
+  if(!pointerDown){offset+=baseSpeed*dt+velocity*dt;velocity*=Math.pow(.12,dt);if(Math.abs(velocity)<.15)velocity=0;wrap();track.style.transform=`translate3d(${-offset}px,0,0)`;}
+  track._featuredFrame=requestAnimationFrame(frame);
+ };
+ const resize=()=>{const previous=loopWidth;loopWidth=first.getBoundingClientRect().width;if(previous&&loopWidth)offset=offset/previous*loopWidth;wrap();};
+ if("ResizeObserver" in window){track._featuredResize=new ResizeObserver(resize);track._featuredResize.observe(first)}
+ viewport.addEventListener("pointerdown",e=>{
+  if(e.pointerType==="mouse"&&e.button!==0)return;
+  pointerDown=true;startX=lastX=e.clientX;lastMoveTime=performance.now();dragged=false;velocity=0;viewport.setPointerCapture?.(e.pointerId);
+ });
+ viewport.addEventListener("pointermove",e=>{
+  if(!pointerDown)return;
+  const dx=e.clientX-lastX;offset-=dx;lastX=e.clientX;lastMoveTime=performance.now();
+  if(Math.abs(e.clientX-startX)>7)dragged=true;
+  wrap();track.style.transform=`translate3d(${-offset}px,0,0)`;
+ });
+ const finish=e=>{
+  if(!pointerDown)return;pointerDown=false;
+  const elapsed=Math.max(16,performance.now()-lastMoveTime);
+  const swipe=e.clientX-lastX;
+  velocity=Math.max(-1700,Math.min(1700,(-swipe/elapsed)*1000));
+  if(Math.abs(velocity)<30&&dragged)velocity=(startX>e.clientX?420:-420);
+  if(dragged){viewport.dataset.dragged="true";setTimeout(()=>delete viewport.dataset.dragged,80)}
+ };
+ viewport.addEventListener("pointerup",finish);viewport.addEventListener("pointercancel",finish);
+ viewport.addEventListener("click",e=>{if(viewport.dataset.dragged==="true"){e.preventDefault();e.stopPropagation()}},true);
+ track._featuredFrame=requestAnimationFrame(frame);
 }
 function render(){
  const list=cafes.filter(c=>(activeFilter==="all"||(activeFilter==="favorites"?favorites.includes(c.slug):kindFor(c)===activeFilter))&&(!area||c.neighborhood===area)&&(!price||String(c.price_level||2)===price)&&(!selectedAmenity||(amenityLinks[c.id]||[]).includes(selectedAmenity))&&[c.name,c.neighborhood,c.description].join(" ").toLocaleLowerCase("sr").includes(query.toLocaleLowerCase("sr")));

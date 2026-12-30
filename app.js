@@ -60,7 +60,7 @@ function renderCafeMap(){
  const el=document.getElementById("cafeMap");if(!el||!window.L)return;
  if(!cafeMap){cafeMap=L.map(el,{scrollWheelZoom:false}).setView([44.805,20.45],12);L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'}).addTo(cafeMap);}
  cafeMap.eachLayer(layer=>{if(layer instanceof L.Marker)cafeMap.removeLayer(layer)});
- const points=cafes.filter(c=>Number.isFinite(Number(c.latitude))&&Number.isFinite(Number(c.longitude)));
+ const points=cafes.filter(c=>c.latitude!==null&&c.latitude!==undefined&&c.longitude!==null&&c.longitude!==undefined&&Number.isFinite(Number(c.latitude))&&Number.isFinite(Number(c.longitude)));
  points.forEach(c=>{const link="lokal.html?slug="+encodeURIComponent(c.slug);const marker=L.marker([Number(c.latitude),Number(c.longitude)]).addTo(cafeMap);marker.bindPopup('<strong>'+esc(c.name)+'</strong><br>'+esc(c.address||c.neighborhood||"Beograd")+'<br><a href="'+link+'">Pogledaj lokal ↗</a>')});
  if(points.length===1)cafeMap.setView([Number(points[0].latitude),Number(points[0].longitude)],14);else if(points.length>1)cafeMap.fitBounds(points.map(c=>[Number(c.latitude),Number(c.longitude)]),{padding:[30,30]});
 }

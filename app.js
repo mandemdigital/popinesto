@@ -25,6 +25,31 @@ function renderFeatured(){
   const photo=c.cover_image_url||fallbackCafes.find(x=>x.slug===c.slug)?.cover_image_url||"";
   return `<a class="featured-card" href="lokal.html?slug=${encodeURIComponent(c.slug)}"><img src="${esc(photo)}" alt="" loading="lazy"><span class="featured-card-shade"></span><span class="featured-card-name">${esc(c.name)}</span><span class="featured-card-arrow">↗</span></a>`;
  }).join("")}</div>`;
+ initFeaturedCarousel(track);
+}
+function initFeaturedCarousel(track){
+ const viewport=track.closest(".featured-marquee");
+ if(!viewport)return;
+ if(track._featuredFrame)cancelAnimationFrame(track._featuredFrame);
+ let offset=0,maxOffset=0,lastTime=0,pointerDown=false,lastX=0;
+ const speed=34;
+ const measure=()=>{maxOffset=Math.max(0,track.scrollWidth-viewport.clientWidth);offset=Math.min(offset,maxOffset);paint();};
+ const paint=()=>{offset=Math.max(0,Math.min(maxOffset,offset));track.style.transform=`translate3d(${-offset}px,0,0)`;};
+ const frame=now=>{
+  if(!lastTime)lastTime=now;
+  const dt=Math.min((now-lastTime)/1000,.05);lastTime=now;
+  if(!pointerDown&&offset<maxOffset){offset=Math.min(maxOffset,offset+speed*dt);paint();}
+  if(!pointerDown&&offset>=maxOffset){track._featuredFrame=null;return;}
+  track._featuredFrame=requestAnimationFrame(frame);
+ };
+ measure();
+ if("ResizeObserver" in window){track._featuredResize?.disconnect();track._featuredResize=new ResizeObserver(measure);track._featuredResize.observe(viewport);track._featuredResize.observe(track);}
+ viewport.addEventListener("pointerdown",e=>{if(e.pointerType==="mouse"&&e.button!==0)return;pointerDown=true;lastX=e.clientX;viewport.setPointerCapture?.(e.pointerId);});
+ viewport.addEventListener("pointermove",e=>{if(!pointerDown)return;offset-=e.clientX-lastX;lastX=e.clientX;paint();});
+ const finish=()=>{if(!pointerDown)return;pointerDown=false;lastTime=0;if(offset<maxOffset)track._featuredFrame=requestAnimationFrame(frame);};
+ viewport.addEventListener("pointerup",finish);viewport.addEventListener("pointercancel",finish);
+ viewport.addEventListener("click",e=>{if(Math.abs(e.clientX-lastX)>5)e.preventDefault();},true);
+ track._featuredFrame=requestAnimationFrame(frame);
 }
 function render(){
  const list=cafes.filter(c=>(activeFilter==="all"||(activeFilter==="favorites"?favorites.includes(c.slug):kindFor(c)===activeFilter))&&(!area||c.neighborhood===area)&&(!price||String(c.price_level||2)===price)&&(!selectedAmenity||(amenityLinks[c.id]||[]).includes(selectedAmenity))&&[c.name,c.neighborhood,c.description].join(" ").toLocaleLowerCase("sr").includes(query.toLocaleLowerCase("sr")));

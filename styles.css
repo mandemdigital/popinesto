@@ -206,7 +206,7 @@
 .featured-heading>span{font:15px "Playfair Display";color:var(--muted)}
 .featured-marquee{overflow:hidden;width:100%;mask-image:linear-gradient(90deg,transparent,#000 4%,#000 96%,transparent)}
 .featured-track{display:flex;width:max-content;will-change:transform;cursor:grab;user-select:none;-webkit-user-select:none;touch-action:pan-y}.featured-track:active{cursor:grabbing}
-.featured-group{display:flex;gap:16px;padding-right:16px}
+.featured-group{display:flex;flex:0 0 auto;gap:16px;padding-right:16px}
 .featured-card{position:relative;display:block;flex:0 0 235px;height:145px;overflow:hidden;border-radius:3px;background:#d9d8cf;color:white}
 .featured-card img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .45s}
 .featured-card:hover img{transform:scale(1.07)}

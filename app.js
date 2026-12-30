@@ -24,7 +24,7 @@ function renderFeatured(){
   const photo=c.cover_image_url||fallbackCafes.find(x=>x.slug===c.slug)?.cover_image_url||"";
   return `<a class="featured-card" href="lokal.html?slug=${encodeURIComponent(c.slug)}"><img src="${esc(photo)}" alt="" loading="lazy"><span class="featured-card-shade"></span><span class="featured-card-name">${esc(c.name)}</span><span class="featured-card-arrow">↗</span></a>`;
  }).join("");
- track.innerHTML=`<div class="featured-group">${makeCards(shuffled)}</div><div class="featured-group" aria-hidden="true">${makeCards(shuffled)}</div>`;
+ track.innerHTML=`<div class="featured-group">${makeCards(shuffled)}</div><div class="featured-group" aria-hidden="true">${makeCards(shuffled)}</div><div class="featured-group" aria-hidden="true">${makeCards(shuffled)}</div>`;
  initFeaturedCarousel(track);
 }
 function initFeaturedCarousel(track){

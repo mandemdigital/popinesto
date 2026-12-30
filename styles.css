@@ -216,3 +216,87 @@
 
 @media(max-width:600px){.featured-section{padding:23px 0 30px}.featured-heading{padding:0 20px 13px}.featured-heading>span{font-size:13px}.featured-card{flex-basis:190px;height:125px}.featured-group{gap:11px;padding-right:11px}.featured-track{cursor:grab}}
 
+
+
+/* Responsive refinement — mobile-first layout for all PopiNesto pages */
+img,iframe{max-width:100%}
+button,input,select,textarea{font:inherit}
+@media(max-width:760px){
+ html{scroll-padding-top:16px}
+ body{min-width:320px;overflow-x:clip}
+ .nav{min-height:64px;height:auto;padding:12px 18px;gap:12px}
+ .brand-logo{width:clamp(118px,38vw,155px);max-height:38px}
+ .owner-link{font-size:11px;line-height:1.35;text-align:center;white-space:normal}
+ .hero{min-height:0;grid-template-columns:minmax(0,1fr);padding:38px 20px 48px;gap:25px}
+ .hero-copy{min-width:0}
+ .hero h1{font-size:clamp(42px,11vw,60px);line-height:1.04;letter-spacing:-1.8px}
+ .hero-image{width:calc(100% - 12px);height:clamp(220px,66vw,340px);margin:0 0 0 12px}
+ .search{width:100%;max-width:none;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);padding:6px;margin-top:22px}
+ .search input{grid-column:1/-1;width:100%;min-width:0;min-height:48px;font-size:16px}
+ .search select,.search #priceSelect{width:100%;min-width:0;min-height:48px;font-size:14px;padding:10px 8px;border-left:0}
+ .search #priceSelect{border-top:1px solid var(--line)}
+ .search .button{grid-column:1/-1;min-height:48px;margin-top:6px;font-size:13px}
+ .featured-heading{align-items:flex-start;flex-direction:column;gap:5px}
+ .featured-marquee{touch-action:pan-y}
+ .intro{gap:12px}
+ .discover,.map-section,.reviews-section{padding-left:20px;padding-right:20px}
+ .section-heading{display:flex;align-items:flex-start;flex-direction:column;gap:10px}
+ .section-heading h2,.manifesto h2{font-size:clamp(34px,9vw,44px);letter-spacing:-1.2px}
+ .discovery-extra{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
+ .discovery-extra select{width:100%;min-width:0;min-height:46px;font-size:16px}
+ .filters{display:flex;overflow-x:auto;overscroll-behavior-x:contain;gap:18px;padding:0 0 14px;margin:24px 0 22px;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch}
+ .filters button{flex:0 0 auto;min-height:38px;scroll-snap-align:start;font-size:12px}
+ .cafe-grid{grid-template-columns:minmax(0,1fr);gap:28px}
+ .cafe-card,.cafe-info{min-width:0}
+ .cafe-image-wrap,.cafe-image{height:clamp(215px,64vw,310px)}
+ .cafe-short{min-height:0}
+ .pagination{flex-wrap:wrap;gap:10px}
+ .pagination button{min-height:44px}
+ .cafe-map{height: min(68vh,390px);min-height:270px}
+ .manifesto{grid-template-columns:minmax(0,1fr);padding:48px 22px;gap:18px}
+ footer{padding:22px 20px;display:flex;flex-wrap:wrap;gap:10px 18px}
+ footer .brand{max-width:100%}
+ .detail-hero,.detail-body{grid-template-columns:minmax(0,1fr);padding:32px 20px 42px;gap:24px}
+ .detail-copy,.detail-body>div{min-width:0}
+ .detail-copy h1{font-size:clamp(40px,10.5vw,56px);overflow-wrap:anywhere}
+ .detail-links{gap:14px 18px}
+ .gallery{height:clamp(225px,68vw,340px);width:100%;border-radius:2px}
+ .gallery-arrow{width:44px;height:44px}
+ .detail-body h2{font-size:clamp(30px,8vw,38px)}
+ .profile-panel{width:100%;max-width:none;padding:18px 16px}
+ .hours-list>div,.menu-list>div{font-size:12px;gap:10px}
+ .booking-card,.review-form{width:100%;min-width:0;padding:21px 17px}
+ .booking-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+ .booking-card input,.booking-card textarea,.booking-card select,.review-form input,.review-form select,.review-form textarea,.auth-card input,.auth-card textarea,.cafe-profile-form input,.cafe-profile-form textarea{font-size:16px;min-height:46px}
+ .booking-card textarea,.review-form textarea,.auth-card textarea,.cafe-profile-form textarea{min-height:100px}
+ .button,.button.full{min-height:48px}
+ .reviews-layout{grid-template-columns:minmax(0,1fr);gap:20px}
+ .review-item{min-width:0;padding:16px}
+ .auth-page{grid-template-columns:minmax(0,1fr);gap:20px;padding:30px 18px 50px}
+ .auth-intro{padding:5px 0}
+ .auth-intro h1,.dashboard h1{font-size:clamp(40px,10vw,52px)}
+ .auth-card{min-width:0;padding:23px 18px}
+ .dashboard{width:100%;padding:34px 18px 55px}
+ .owner-stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ .stat-card{min-width:0;padding:14px}
+ .stat-card strong{font-size:clamp(23px,7vw,30px)}
+ .reservation-row{grid-template-columns:minmax(0,1fr);gap:12px;padding:14px}
+ .reservation-actions{gap:8px}
+ .reservation-actions button{min-height:42px}
+ .cafe-profile-form,.owner-amenities{padding:17px}
+ .amenity-checks{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 8px}
+ .partner-actions{flex-wrap:wrap;justify-content:flex-end}
+}
+@media(max-width:390px){
+ .nav{padding:10px 13px;gap:8px}
+ .brand-logo{width:116px}
+ .owner-link{font-size:10px}
+ .hero{padding-left:16px;padding-right:16px}
+ .search{grid-template-columns:minmax(0,1fr)}
+ .search input,.search .button{grid-column:1}
+ .search #priceSelect{border-top:1px solid var(--line)}
+ .booking-grid{grid-template-columns:minmax(0,1fr)}
+ .owner-stats{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+ .amenity-checks{grid-template-columns:minmax(0,1fr)}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}

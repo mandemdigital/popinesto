@@ -300,3 +300,11 @@ button,input,select,textarea{font:inherit}
  .amenity-checks{grid-template-columns:minmax(0,1fr)}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+
+
+/* Izdvojeno za tebe: konačna traka sa jasnim početkom i krajem */
+.featured-marquee{overflow-x:auto;overflow-y:hidden;width:100%;mask-image:none;-webkit-overflow-scrolling:touch;scrollbar-width:thin;scrollbar-color:#b9b5aa transparent}
+.featured-track{display:flex;width:max-content;transform:none!important;animation:none!important;will-change:auto;cursor:grab;touch-action:pan-x}
+.featured-track:active{cursor:grabbing}
+.featured-group{display:flex;flex:0 0 auto;gap:16px;padding-right:16px}
+@media(max-width:600px){.featured-group{gap:11px;padding-right:11px}}

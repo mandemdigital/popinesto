@@ -49,5 +49,5 @@
    finally{button.disabled=false;button.textContent="Pošalji zahtev ↗"}
   });
  }
- init();
+ init().catch(err=>{console.error("PopiNesto detalji lokala nisu učitani:",err);if(root)root.innerHTML='<section class="detail-hero"><div class="detail-copy"><p class="eyebrow">POPINESTO · BEOGRAD</p><h1>Nešto je pošlo po zlu.</h1><p>Detalji lokala trenutno nisu mogli da se učitaju. Osveži stranicu ili se vrati na početnu.</p><a class="underlink" href="index.html">Nazad na početnu</a></div></section>';});
 })();

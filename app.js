@@ -1,11 +1,4 @@
-const fallbackCafes=[
- {name:"Atelier Coffee",slug:"atelier-coffee",neighborhood:"Vračar",description:"Demonstracioni profil: miran specialty coffee koncept sa fokusom na kvalitetna zrna i sporiji početak dana.",price_level:2,cover_image_url:"https://images.unsplash.com/photo-1445116572660-236099ec97a0?auto=format&fit=crop&w=900&q=85",kind:"specialty"},
- {name:"Zrno Studio",slug:"zrno-studio",neighborhood:"Dorćol",description:"Demonstracioni profil: mali coffee roastery koncept za ljubitelje espresso napitaka i filter kafe.",price_level:2,cover_image_url:"https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?auto=format&fit=crop&w=900&q=85",kind:"specialty"},
- {name:"Mali Ritual",slug:"mali-ritual",neighborhood:"Savamala",description:"Demonstracioni profil: savremeni gradski cafe zamišljen za susrete, razgovore i lagani brunch.",price_level:3,cover_image_url:"https://images.unsplash.com/photo-1501339847302-ac426a4a7cbb?auto=format&fit=crop&w=900&q=85",kind:"social"},
- {name:"Dvorište 21",slug:"dvoriste-21",neighborhood:"Vračar",description:"Demonstracioni profil: koncept baštenskog kafića za mirniju pauzu i sedenje na otvorenom.",price_level:2,cover_image_url:"https://images.unsplash.com/photo-1509042239860-f550ce710b93?auto=format&fit=crop&w=900&q=85",kind:"garden"},
- {name:"Kafa i Priča",slug:"kafa-i-prica",neighborhood:"Centar",description:"Demonstracioni profil: coffee and brunch mesto za svakodnevna okupljanja i opušten doručak.",price_level:3,cover_image_url:"https://images.unsplash.com/photo-1554118811-1e0d58224f24?auto=format&fit=crop&w=900&q=85",kind:"social"},
- {name:"Mali Kadar",slug:"mali-kadar",neighborhood:"Dorćol",description:"Demonstracioni profil: miran cafe koncept za duža popodneva i rad uz kafu.",price_level:3,cover_image_url:"https://images.unsplash.com/photo-1493857671505-72967e2e2760?auto=format&fit=crop&w=900&q=85",kind:"work"}
-];
+const fallbackCafes=[];
 const kindFor=c=>c.category||({ "atelier-coffee":"specialty","zrno-studio":"specialty","mali-ritual":"social","dvoriste-21":"garden","kafa-i-prica":"cafe","mali-kadar":"work" }[c.slug]||"cafe");
 const categoryLabels={specialty:"Specialty kafa",cafe:"Kafić",garden:"Bašta i terasa",work:"Za rad",social:"Za druženje",cocktail:"Koktel bar",pub:"Pab",lounge:"Lounge bar"};
 const tagFor=c=>categoryLabels[kindFor(c)]||"Otkrij mesto";
@@ -88,11 +81,11 @@ async function loadCafes(){
   render();renderFeatured();
  }catch(error){
   console.error("PopiNesto katalog nije učitan iz Supabase-a:",error);
-  cafes=fallbackCafes;
+  cafes=[];
   ratingStats={};render();renderFeatured();
-  if(status) status.textContent="Katalog trenutno nije dostupan — pokušaj ponovo kasnije."; 
+  if(status) status.textContent="0 mesta";
   const note=document.querySelector(".demo-note");
-  if(note) note.textContent="Podaci o lokalima se trenutno ne učitavaju. Osveži stranicu za novi pokušaj."; 
+  if(note) note.textContent="Katalog je trenutno prazan. Stvarni lokali će biti dodati nakon provere podataka."; 
  }
 }
 document.getElementById("searchForm").addEventListener("submit",e=>{e.preventDefault();query=document.getElementById("searchInput").value.trim();area=document.getElementById("areaSelect").value;price=document.getElementById("priceSelect")?.value||"";currentPage=1;render();document.getElementById("otkrij").scrollIntoView({behavior:"smooth"})});

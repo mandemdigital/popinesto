@@ -309,3 +309,15 @@ button,input,select,textarea{font:inherit}
 .featured-track:active{cursor:grabbing}
 .featured-group{display:flex;flex:0 0 auto;width:max-content;min-width:max-content;gap:16px;padding-right:0}
 @media(max-width:600px){.featured-group{gap:11px;padding-right:0;width:max-content;min-width:max-content}}
+
+
+.owner-gallery-editor{display:grid;gap:10px}
+.owner-gallery-editor h3{font:20px "Playfair Display";margin:4px 0 0}
+.owner-gallery-editor>p,.owner-gallery-editor small{font-size:11px;color:var(--muted);line-height:1.6;margin:0}
+.owner-photo-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:10px}
+.owner-photo-item{border:1px solid var(--line);background:#fbfaf7;padding:7px;display:grid;gap:6px;min-width:0}
+.owner-photo-item img{width:100%;height:100px;object-fit:cover}
+.cafe-profile-form .owner-photo-item span{display:flex;align-items:center;gap:6px;font-size:10px}
+.cafe-profile-form .owner-photo-item input[type=checkbox]{width:auto;margin:0}
+.cafe-profile-form input[type=file]{padding:10px;background:#fff}
+@media(max-width:520px){.owner-photo-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.cafe-profile-form{padding:16px}}

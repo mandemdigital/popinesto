@@ -321,3 +321,44 @@ button,input,select,textarea{font:inherit}
 .cafe-profile-form .owner-photo-item input[type=checkbox]{width:auto;margin:0}
 .cafe-profile-form input[type=file]{padding:10px;background:#fff}
 @media(max-width:520px){.owner-photo-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.cafe-profile-form{padding:16px}}
+
+
+/* Owner editor mirrors the public cafe profile */
+.owner-profile{margin:28px 0 55px}
+.owner-profile-form{display:block;padding:0;border:0;background:transparent;margin:0;box-shadow:none}
+.owner-detail-hero{padding:44px 0 50px;grid-template-columns:1fr 1fr;gap:6%;align-items:start}
+.owner-detail-hero .detail-copy{min-width:0}
+.owner-field{display:grid;gap:8px;margin:17px 0;font-size:10px;font-weight:600;color:var(--muted)}
+.owner-name-field input{font:500 clamp(38px,4.5vw,60px)/1.08 "Playfair Display",serif;letter-spacing:-1.7px;color:var(--ink);padding:5px 0;border:0;border-bottom:1px solid var(--line);background:transparent}
+.owner-detail-hero .owner-field textarea{min-height:120px;font:13px/1.8 "DM Sans",sans-serif}
+.owner-detail-hero input,.owner-detail-hero textarea,.owner-profile-form .profile-panel input,.owner-profile-form .profile-panel textarea,.owner-profile-form .profile-panel select{width:100%;padding:12px;border:1px solid var(--line);background:#fff;color:var(--ink);font:12px "DM Sans",sans-serif}
+.owner-detail-hero input:focus,.owner-detail-hero textarea:focus,.owner-profile-form .profile-panel input:focus,.owner-profile-form .profile-panel textarea:focus,.owner-profile-form .profile-panel select:focus{outline:1px solid var(--olive);border-color:var(--olive)}
+.owner-edit-links span{font-size:10px;color:var(--muted)}
+.owner-gallery-block{min-width:0;display:grid;gap:16px}
+.owner-gallery-preview{height:360px}
+.owner-empty-photo{height:100%;display:grid;place-items:center;padding:20px;color:var(--muted);font:22px "Playfair Display";text-align:center}
+.owner-gallery-editor{background:white;border:1px solid var(--line);padding:18px}
+.owner-detail-body{grid-template-columns:1.1fr .9fr;gap:6%;padding:48px 5%;align-items:start}
+.owner-profile-sections{min-width:0}
+.owner-profile-sections>h2{font-size:42px;margin:10px 0 22px}
+.owner-profile-form .profile-panel{max-width:none;margin:16px 0;padding:22px}
+.owner-profile-form .profile-panel label{display:grid;gap:7px;margin:13px 0;font-size:10px;font-weight:600;color:var(--ink)}
+.owner-profile-form .profile-panel textarea{resize:vertical;min-height:90px}
+.owner-profile-side{min-width:0;position:sticky;top:20px}
+.owner-save-card{position:relative}
+.owner-save-card h2{font-size:34px}
+.owner-save-card .form-message{overflow-wrap:anywhere}
+.owner-profile-side .owner-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+.owner-profile-side .owner-amenities{margin-top:16px}
+.owner-reservations{padding:25px 0 55px}
+.owner-reservations>h2{font-size:36px}
+.owner-reservations>.reservation-row{max-width:100%}
+@media(max-width:760px){
+ .owner-detail-hero,.owner-detail-body{grid-template-columns:minmax(0,1fr);padding:32px 0;gap:24px}
+ .owner-gallery-preview{height:clamp(230px,68vw,330px)}
+ .owner-detail-body{padding:30px 18px}
+ .owner-profile-side{position:static}
+ .owner-profile-sections>h2{font-size:35px}
+ .owner-profile-side .owner-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .owner-reservations{padding-top:12px}
+}

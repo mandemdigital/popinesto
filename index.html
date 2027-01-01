@@ -399,17 +399,27 @@ try{favorites=JSON.parse(localStorage.getItem(STORAGE_KEY)||"[]")}catch{}
 function renderFeatured(){
  const track=document.getElementById("featuredTrack");
  if(!track)return;
- const pinned=cafes.filter(c=>c.featured===true);
- const pool=cafes.filter(c=>!c.featured);
- for(let i=pool.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]];}
- const chosen=[...pinned,...pool].slice(0,7);
- track.innerHTML=chosen.map(c=>{
-  const fallback=fallbackCafes.find(x=>x.slug===c.slug)?.cover_image_url||"https://images.unsplash.com/photo-1445116572660-236099ec97a0?auto=format&fit=crop&w=900&q=85";
+ const section=track.closest(".featured-section");
+ // U istaknute ulaze isključivo lokali koje je vlasnik/admin ručno označio.
+ // Ne prikazujemo nasumične lokale niti izmišljene/zamenske fotografije.
+ const chosen=cafes.filter(c=>c.featured===true).map(c=>{
   const gallery=Array.isArray(c.gallery_image_urls)?c.gallery_image_urls.filter(Boolean):[];
-  const photo=c.cover_image_url||gallery[0]||fallback;
-  return `<a class="featured-card" href="lokal.html?slug=${encodeURIComponent(c.slug)}"><img src="${esc(photo)}" data-fallback="${esc(fallback)}" alt="" loading="lazy"><span class="featured-card-shade"></span><span class="featured-card-name">${esc(c.name)}</span><span class="featured-card-arrow">↗</span></a>`;
- }).join("");
- track.querySelectorAll("img[data-fallback]").forEach(img=>img.addEventListener("error",()=>{if(img.src!==img.dataset.fallback)img.src=img.dataset.fallback;},{once:true}));
+  const photo=String(c.cover_image_url||gallery[0]||"").trim();
+  return {...c,_featuredPhoto:photo};
+ }).filter(c=>c._featuredPhoto).slice(0,7);
+ if(!chosen.length){
+  track.innerHTML="";
+  if(section)section.hidden=true;
+  return;
+ }
+ if(section)section.hidden=false;
+ track.innerHTML=chosen.map(c=>
+  `<a class="featured-card" href="lokal.html?slug=${encodeURIComponent(c.slug)}"><img src="${esc(c._featuredPhoto)}" alt="Fotografija lokala ${esc(c.name)}" loading="lazy"><span class="featured-card-shade"></span><span class="featured-card-name">${esc(c.name)}</span><span class="featured-card-arrow">↗</span></a>`
+ ).join("");
+ track.querySelectorAll("img").forEach(img=>img.addEventListener("error",()=>{
+  img.closest(".featured-card")?.remove();
+  if(!track.querySelector(".featured-card")&&section)section.hidden=true;
+ },{once:true}));
 }
 function render(){
  const list=cafes.filter(c=>(activeFilter==="all"||(activeFilter==="favorites"?favorites.includes(c.slug):kindFor(c)===activeFilter))&&(!area||c.neighborhood===area)&&(!price||String(c.price_level||2)===price)&&(!selectedAmenity||(amenityLinks[c.id]||[]).includes(selectedAmenity))&&[c.name,c.neighborhood,c.description].join(" ").toLocaleLowerCase("sr").includes(query.toLocaleLowerCase("sr")));

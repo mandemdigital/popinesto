@@ -340,6 +340,26 @@ button,input,select,textarea{font:inherit}
   .featured-card{flex-basis:205px;height:140px}
 }
 
+
+/* Jače isticanje kartica — Izdvojeno za tebe */
+.featured-card{
+  flex-basis:clamp(260px,30vw,350px);
+  height:215px;
+  border:3px solid #c5a04a;
+  border-radius:7px;
+  box-shadow:0 8px 25px rgba(120,88,28,.22);
+}
+.featured-card:hover{
+  border-color:#e4c36f;
+  box-shadow:0 12px 32px rgba(120,88,28,.32);
+}
+.featured-card-name{font-size:20px;left:18px;bottom:17px}
+.featured-card-arrow{right:16px;bottom:16px;font-size:18px}
+@media(max-width:600px){
+  .featured-card{flex-basis:245px;height:175px;border-width:3px}
+  .featured-card-name{font-size:18px}
+}
+
 </style><link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/></head>
 <body>
 <header class="nav"><a class="brand" href="index.html"><img class="brand-logo" src="logo.svg" alt="PopiNesto"></a><nav><a href="#otkrij">Otkrij mesta</a><a href="#mapa">Mapa</a><a href="#kako-radi">Kako funkcioniše</a></nav><a class="owner-link" href="prijava.html">Prijava za vlasnike ↗</a></header>

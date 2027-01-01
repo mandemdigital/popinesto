@@ -93,7 +93,7 @@ ${galleryPhotos.length?'<img class="gallery-main" src="'+esc(galleryPhotos[0])+'
   button.disabled=true;button.textContent="Čuvam...";
   const existingGallery=[...form.querySelectorAll("[data-keep-photo]:checked")].map(input=>input.value);
   const files=[...fd.getAll("gallery_files")].filter(file=>file instanceof File&&file.size>0);
-  const linkedGallery=String(fd.get("gallery_links")||"").split(/\\r?\\n/).map(x=>x.trim()).filter(Boolean);
+  const linkedGallery=String(fd.get("gallery_links")||"").split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
   const validUrl=x=>{try{const u=new URL(x);return ["https:","http:"].includes(u.protocol)}catch{return false}};
   const allowedTypes=["image/jpeg","image/png","image/webp","image/gif"];
   if(existingGallery.some(x=>!validUrl(x))){msg.textContent="Jedna od postojećih fotografija ima neispravnu adresu.";msg.className="form-message error";button.disabled=false;button.textContent="Sačuvaj karticu ↗";return}

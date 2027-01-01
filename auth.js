@@ -57,7 +57,7 @@
 <div class="gallery owner-gallery-preview">
 ${galleryPhotos.length?'<img class="gallery-main" src="'+esc(galleryPhotos[0])+'" alt="Glavna fotografija lokala">':'<div class="owner-empty-photo">Dodaj fotografije svog lokala</div>'}
 </div>
-<div class="owner-gallery-editor"><h3>Fotografije lokala</h3><p>Označi fotografije koje želiš da zadržiš ili dodaj nove sa uređaja. Do 12 fotografija, najviše 8 MB po slici.</p><div class="owner-photo-grid">${galleryPhotos.map((url,index)=>`<label class="owner-photo-item"><img src="${esc(url)}" alt="Fotografija ${index+1}" loading="lazy"><span><input type="checkbox" data-keep-photo value="${esc(url)}" checked> Zadrži</span></label>`).join("")||"<p>Još nema dodatih fotografija.</p>"}</div><label>Dodaj fotografije sa uređaja<input name="gallery_files" type="file" accept="image/jpeg,image/png,image/webp,image/gif" multiple></label><small>JPG, PNG, WEBP i GIF.</small></div>
+<div class="owner-gallery-editor"><h3>Fotografije lokala</h3><p>Označi fotografije koje želiš da zadržiš ili dodaj nove sa uređaja. Do 12 fotografija, najviše 8 MB po slici.</p><div class="owner-photo-grid">${galleryPhotos.map((url,index)=>`<label class="owner-photo-item"><img src="${esc(url)}" alt="Fotografija ${index+1}" loading="lazy"><span><input type="checkbox" data-keep-photo value="${esc(url)}" checked> Zadrži</span></label>`).join("")||"<p>Još nema dodatih fotografija.</p>"}</div><label>Dodaj linkove fotografija<textarea name="gallery_links" rows="3" placeholder="https://... (jedan link po redu)"></textarea></label><small>Možeš dodati direktne linkove do slika, svaki u novi red.</small><label>ILI dodaj fotografije sa uređaja<input name="gallery_files" type="file" accept="image/jpeg,image/png,image/webp,image/gif" multiple></label><small>JPG, PNG, WEBP i GIF · najviše 8 MB po fajlu.</small></div>
 </div>
 </section>
 <section class="detail-body owner-detail-body">
@@ -93,12 +93,14 @@ ${galleryPhotos.length?'<img class="gallery-main" src="'+esc(galleryPhotos[0])+'
   button.disabled=true;button.textContent="Čuvam...";
   const existingGallery=[...form.querySelectorAll("[data-keep-photo]:checked")].map(input=>input.value);
   const files=[...fd.getAll("gallery_files")].filter(file=>file instanceof File&&file.size>0);
+  const linkedGallery=String(fd.get("gallery_links")||"").split(/\\r?\\n/).map(x=>x.trim()).filter(Boolean);
   const validUrl=x=>{try{const u=new URL(x);return ["https:","http:"].includes(u.protocol)}catch{return false}};
   const allowedTypes=["image/jpeg","image/png","image/webp","image/gif"];
   if(existingGallery.some(x=>!validUrl(x))){msg.textContent="Jedna od postojećih fotografija ima neispravnu adresu.";msg.className="form-message error";button.disabled=false;button.textContent="Sačuvaj karticu ↗";return}
+  if(linkedGallery.some(x=>!validUrl(x))){msg.textContent="Proveri linkove fotografija — svaki mora biti ispravna http ili https adresa.";msg.className="form-message error";button.disabled=false;button.textContent="Sačuvaj karticu ↗";return}
   if(files.some(file=>!allowedTypes.includes(file.type))){msg.textContent="Dozvoljene su samo JPG, PNG, WEBP i GIF fotografije.";msg.className="form-message error";button.disabled=false;button.textContent="Sačuvaj podatke ↗";return}
   if(files.some(file=>file.size>8*1024*1024)){msg.textContent="Svaka fotografija mora biti manja od 8 MB.";msg.className="form-message error";button.disabled=false;button.textContent="Sačuvaj podatke ↗";return}
-  if(existingGallery.length+files.length>12){msg.textContent="Možeš imati najviše 12 fotografija. Ukloni neku postojeću ili izaberi manje novih.";msg.className="form-message error";button.disabled=false;button.textContent="Sačuvaj podatke ↗";return}
+  if(new Set([...existingGallery,...linkedGallery]).size+files.length>12){msg.textContent="Možeš imati najviše 12 fotografija ukupno. Ukloni neku postojeću ili dodaj manje novih.";msg.className="form-message error";button.disabled=false;button.textContent="Sačuvaj podatke ↗";return}
   let openingHours,menuItems;
   try{openingHours=JSON.parse(String(fd.get("opening_hours")||"{}"));if(!openingHours||typeof openingHours!=="object"||Array.isArray(openingHours))throw new Error("Radno vreme mora biti JSON objekat.");}catch(err){msg.textContent="Neispravno radno vreme: "+err.message;msg.className="form-message error";button.disabled=false;button.textContent="Sačuvaj karticu ↗";return}
   menuItems=[...form.querySelectorAll("[data-menu-group]")].map(group=>({category:String(group.querySelector("[data-menu-category]")?.value||"").trim(),items:[...group.querySelectorAll("[data-menu-row]")].map(row=>({name:String(row.querySelector("[data-menu-name]")?.value||"").trim(),price:String(row.querySelector("[data-menu-price]")?.value||"").trim()})).filter(item=>item.name||item.price)})).filter(group=>group.category&&group.items.length);
@@ -114,7 +116,7 @@ ${galleryPhotos.length?'<img class="gallery-main" src="'+esc(galleryPhotos[0])+'
     if(uploadError)throw uploadError;
     uploaded.push(client.storage.from("cafe-photos").getPublicUrl(path).data.publicUrl);
    }
-   payload.gallery_image_urls=[...existingGallery,...uploaded];
+   payload.gallery_image_urls=[...new Set([...existingGallery,...linkedGallery,...uploaded])];
    payload.cover_image_url=payload.gallery_image_urls[0]||null;
    const {error}=await client.from("cafes").update(payload).eq("id",form.dataset.cafeProfile);
    if(error)throw error;

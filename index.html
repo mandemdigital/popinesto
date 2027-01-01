@@ -397,21 +397,34 @@ async function loadCafes(){
   if(!client) throw new Error("Supabase klijent nije učitan. Proveri CDN skriptu i konfiguraciju.");
   const {data,error}=await client.from("cafes").select("*").eq("status","published").order("name",{ascending:true}).range(0,999);
   if(error) throw error;
-  if(!Array.isArray(data)||data.length===0) throw new Error("Supabase je vratio prazan katalog.");
-  cafes=data.map(c=>({...c,neighborhood:c.neighborhood||c.address||"Beograd"}));
-  const [ar,lr]=await Promise.all([client.from("amenities").select("id,name,slug,icon").order("name"),client.from("cafe_amenities").select("cafe_id,amenity_id")]);
-  if(ar.error)throw ar.error;if(lr.error)throw lr.error;amenities=ar.data||[];amenityLinks={};(lr.data||[]).forEach(x=>{if(!amenityLinks[x.cafe_id])amenityLinks[x.cafe_id]=[];amenityLinks[x.cafe_id].push(x.amenity_id)});
-  const {data:reviewRows}=await client.from("reviews").select("cafe_id,rating").eq("status","published");ratingStats={};(reviewRows||[]).forEach(r=>{const s=ratingStats[r.cafe_id]||(ratingStats[r.cafe_id]={sum:0,count:0,avg:0});s.sum+=Number(r.rating);s.count++;s.avg=s.sum/s.count});
-  render();
-  renderFeatured();
+  cafes=Array.isArray(data)?data.map(c=>({...c,neighborhood:c.neighborhood||c.address||"Beograd"})):[];
+  if(!cafes.length){
+   ratingStats={};amenities=[];amenityLinks={};render();renderFeatured();
+   if(status)status.textContent="0 mesta";
+   return;
+  }
+  // Pomoćni podaci ne smeju da obore glavni katalog lokala.
+  try{
+   const [ar,lr]=await Promise.all([client.from("amenities").select("id,name,slug,icon").order("name"),client.from("cafe_amenities").select("cafe_id,amenity_id")]);
+   if(ar.error)throw ar.error;if(lr.error)throw lr.error;
+   amenities=ar.data||[];amenityLinks={};
+   (lr.data||[]).forEach(x=>{if(!amenityLinks[x.cafe_id])amenityLinks[x.cafe_id]=[];amenityLinks[x.cafe_id].push(x.amenity_id)});
+  }catch(auxError){console.warn("PopiNesto: pogodnosti nisu učitane, lokali će ipak biti prikazani.",auxError);amenities=[];amenityLinks={};}
+  ratingStats={};
+  try{
+   const {data:reviewRows,error:reviewError}=await client.from("reviews").select("cafe_id,rating").eq("status","published");
+   if(reviewError)throw reviewError;
+   (reviewRows||[]).forEach(r=>{const st=ratingStats[r.cafe_id]||(ratingStats[r.cafe_id]={sum:0,count:0,avg:0});st.sum+=Number(r.rating);st.count++;st.avg=st.sum/st.count});
+  }catch(reviewError){console.warn("PopiNesto: ocene nisu učitane, lokali će ipak biti prikazani.",reviewError);}
+  render();renderFeatured();
+  const note=document.querySelector(".demo-note");
+  if(note)note.textContent="";
  }catch(error){
   console.error("PopiNesto katalog nije učitan iz Supabase-a:",error);
-  cafes=[];
-  ratingStats={};render();
-  renderFeatured();
-  if(status) status.textContent="0 mesta";
+  cafes=[];ratingStats={};render();renderFeatured();
+  if(status)status.textContent="0 mesta";
   const note=document.querySelector(".demo-note");
-  if(note) note.textContent="Katalog je trenutno prazan. Stvarni lokali će biti dodati nakon provere podataka."; 
+  if(note)note.textContent="Katalog trenutno nije moguće učitati. Pokušaj ponovo kasnije.";
  }
 }
 document.getElementById("searchForm").addEventListener("submit",e=>{e.preventDefault();query=document.getElementById("searchInput").value.trim();area=document.getElementById("areaSelect").value;price=document.getElementById("priceSelect")?.value||"";currentPage=1;render();document.getElementById("otkrij").scrollIntoView({behavior:"smooth"})});

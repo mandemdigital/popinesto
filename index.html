@@ -372,7 +372,8 @@ function renderFeatured(){
  const chosen=[...pinned,...pool].slice(0,7);
  track.innerHTML=chosen.map(c=>{
   const fallback=fallbackCafes.find(x=>x.slug===c.slug)?.cover_image_url||"https://images.unsplash.com/photo-1445116572660-236099ec97a0?auto=format&fit=crop&w=900&q=85";
-  const photo=c.cover_image_url||fallback;
+  const gallery=Array.isArray(c.gallery_image_urls)?c.gallery_image_urls.filter(Boolean):[];
+  const photo=c.cover_image_url||gallery[0]||fallback;
   return `<a class="featured-card" href="lokal.html?slug=${encodeURIComponent(c.slug)}"><img src="${esc(photo)}" data-fallback="${esc(fallback)}" alt="" loading="lazy"><span class="featured-card-shade"></span><span class="featured-card-name">${esc(c.name)}</span><span class="featured-card-arrow">↗</span></a>`;
  }).join("");
  track.querySelectorAll("img[data-fallback]").forEach(img=>img.addEventListener("error",()=>{if(img.src!==img.dataset.fallback)img.src=img.dataset.fallback;},{once:true}));
@@ -384,7 +385,7 @@ function render(){
  const first=(currentPage-1)*PAGE_SIZE;
  const pageItems=list.slice(first,first+PAGE_SIZE);
  document.getElementById("resultCount").textContent=list.length+" "+(list.length===1?"mesto":"mesta");
- grid.innerHTML=pageItems.length?pageItems.map(c=>{const saved=favorites.includes(c.slug);const rating=ratingStats[c.id]||{avg:0,count:0};const ratingLabel=rating.count?`<span class="card-rating">★ ${rating.avg.toFixed(1)} <small>(${rating.count})</small></span>`:`<span class="card-rating muted-rating">Još bez ocena</span>`;const photo=c.cover_image_url||fallbackCafes.find(x=>x.slug===c.slug)?.cover_image_url||"";return `<article class="cafe-card"><div class="cafe-image-wrap"><a class="cafe-image-link" href="lokal.html?slug=${encodeURIComponent(c.slug)}" aria-label="Pogledaj lokal ${esc(c.name)}"><img src="${esc(photo)}" alt="Ambijent lokala ${esc(c.name)}" loading="lazy"><span class="tag">${esc(tagFor(c))}</span>${c.featured?'<span class="featured-tag">Izdvojeno</span>':""}</a><button class="favorite-button${saved?" is-saved":""}" type="button" data-favorite="${esc(c.slug)}" aria-label="${saved?"Ukloni iz sačuvanih":"Sačuvaj"}: ${esc(c.name)}" aria-pressed="${saved}">${saved?"♥":"♡"}</button></div><div class="cafe-info"><div class="cafe-meta"><span>${esc(c.neighborhood||"Beograd")} · Beograd</span><span>✳ ${"€".repeat(c.price_level||2)}</span></div><div class="card-rating-row">${ratingLabel}</div><h3><a href="lokal.html?slug=${encodeURIComponent(c.slug)}">${esc(c.name)}</a></h3><p class="cafe-short">${esc(c.description||"Detalji o lokalu.")}</p>${cardContactLinks(c)}<div class="cafe-bottom"><span>PopiNesto izbor</span><a href="lokal.html?slug=${encodeURIComponent(c.slug)}">Pogledaj lokal ↗</a></div></div></article>`}).join(""):'<p class="empty">Nema rezultata. Pokušaj sa drugim pojmom ili delom grada.</p>';
+ grid.innerHTML=pageItems.length?pageItems.map(c=>{const saved=favorites.includes(c.slug);const rating=ratingStats[c.id]||{avg:0,count:0};const ratingLabel=rating.count?`<span class="card-rating">★ ${rating.avg.toFixed(1)} <small>(${rating.count})</small></span>`:`<span class="card-rating muted-rating">Još bez ocena</span>`;const gallery=Array.isArray(c.gallery_image_urls)?c.gallery_image_urls.filter(Boolean):[];const photo=c.cover_image_url||gallery[0]||fallbackCafes.find(x=>x.slug===c.slug)?.cover_image_url||"";return `<article class="cafe-card"><div class="cafe-image-wrap"><a class="cafe-image-link" href="lokal.html?slug=${encodeURIComponent(c.slug)}" aria-label="Pogledaj lokal ${esc(c.name)}"><img src="${esc(photo)}" alt="Ambijent lokala ${esc(c.name)}" loading="lazy"><span class="tag">${esc(tagFor(c))}</span>${c.featured?'<span class="featured-tag">Izdvojeno</span>':""}</a><button class="favorite-button${saved?" is-saved":""}" type="button" data-favorite="${esc(c.slug)}" aria-label="${saved?"Ukloni iz sačuvanih":"Sačuvaj"}: ${esc(c.name)}" aria-pressed="${saved}">${saved?"♥":"♡"}</button></div><div class="cafe-info"><div class="cafe-meta"><span>${esc(c.neighborhood||"Beograd")} · Beograd</span><span>✳ ${"€".repeat(c.price_level||2)}</span></div><div class="card-rating-row">${ratingLabel}</div><h3><a href="lokal.html?slug=${encodeURIComponent(c.slug)}">${esc(c.name)}</a></h3><p class="cafe-short">${esc(c.description||"Detalji o lokalu.")}</p>${cardContactLinks(c)}<div class="cafe-bottom"><span>PopiNesto izbor</span><a href="lokal.html?slug=${encodeURIComponent(c.slug)}">Pogledaj lokal ↗</a></div></div></article>`}).join(""):'<p class="empty">Nema rezultata. Pokušaj sa drugim pojmom ili delom grada.</p>';
  const pagination=document.getElementById("pagination");
  if(pagination){pagination.innerHTML=pageCount>1?`<button type="button" data-page="${currentPage-1}" ${currentPage===1?"disabled":""} aria-label="Prethodna strana">← Prethodna</button><span>Strana ${currentPage} od ${pageCount}</span><button type="button" data-page="${currentPage+1}" ${currentPage===pageCount?"disabled":""} aria-label="Sledeća strana">Sledeća →</button>`:"";pagination.hidden=pageCount<=1;}
  const fb=document.querySelector('[data-filter="favorites"]');if(fb)fb.textContent="Sačuvana mesta ("+favorites.length+")";
@@ -443,6 +444,11 @@ function renderCafeMap(){
 const originalRender=render;
 render=function(){originalRender();renderCafeMap()};
 loadCafes();
+// Osveži katalog nakon izmena i pri povratku na otvoren tab.
+let lastCatalogRefresh=Date.now();
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&Date.now()-lastCatalogRefresh>5000){lastCatalogRefresh=Date.now();loadCafes();}});
+window.addEventListener("focus",()=>{if(Date.now()-lastCatalogRefresh>5000){lastCatalogRefresh=Date.now();loadCafes();}});
+setInterval(()=>{if(!document.hidden){lastCatalogRefresh=Date.now();loadCafes();}},30000);
 
 </script>
 </body></html>

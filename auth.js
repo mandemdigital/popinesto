@@ -43,27 +43,43 @@
     const pending=rows.filter(r=>r.status==="pending").length;
     const galleryPhotos=(Array.isArray(cafe.gallery_image_urls)?cafe.gallery_image_urls:[]).filter(url=>{try{return ["https:","http:"].includes(new URL(String(url)).protocol)}catch{return false}});
     const reservationHtml=rows.length?rows.map(r=>`<article class="reservation-row"><div><h3>${esc(r.guest_name)} · ${r.party_size} ${r.party_size===1?"osoba":"osoba"}</h3><p>${esc(r.reservation_date)} u ${esc(String(r.reservation_time).slice(0,5))} · ${esc(r.guest_phone)}</p><p>${esc(r.note||"Bez napomene")} · Status: <b>${esc(statusLabel(r.status))}</b></p></div><div class="reservation-actions">${r.status==="pending"?'<button type="button" data-reservation="'+r.id+'" data-status="confirmed">Potvrdi</button><button type="button" data-reservation="'+r.id+'" data-status="declined">Odbij</button>':""}</div></article>`).join(""):'<p>Nema rezervacija za ovaj lokal.</p>';
-    return `<section class="owner-cafe"><article><span class="status">${esc(statusLabel(cafe.status))}</span><h2>${esc(cafe.name)}</h2><p>${esc(cafe.address||cafe.neighborhood||"")}</p></article><form class="cafe-profile-form" data-cafe-profile="${esc(cafe.id)}"><h2>Uredi karticu lokala</h2><p>Popuni samo ono što želiš da gosti vide. Prazna polja se neće prikazivati na javnom profilu.</p>
-<label>Naziv lokala<input name="name" required maxlength="120" value="${esc(cafe.name||"")}" placeholder="Naziv lokala"></label>
-<label>URL adresa profila (slug)<input name="slug" required pattern="[a-z0-9-]+" maxlength="140" value="${esc(cafe.slug||"")}" placeholder="naziv-lokala"></label>
-<label>Opis lokala<textarea name="description" rows="4" maxlength="2000" placeholder="Opiši lokal, atmosferu i ponudu...">${esc(cafe.description||"")}</textarea></label>
-<label>Kategorija<select name="category">${[["cafe","Kafić"],["pub","Pab"],["bar","Bar"],["restaurant","Restoran"],["cocktail","Koktel bar"],["lounge","Lounge bar"],["specialty","Specialty kafa"]].map(([v,l])=>'<option value="'+v+'" '+(cafe.category===v?'selected':'')+'>'+l+'</option>').join("")}</select></label>
-<label>Adresa<input name="address" required maxlength="250" value="${esc(cafe.address||"")}" placeholder="Ulica i broj"></label>
+    return `<section class="owner-cafe owner-profile">
+<form class="cafe-profile-form owner-profile-form" data-cafe-profile="${esc(cafe.id)}">
+<section class="detail-hero owner-detail-hero">
+<div class="detail-copy">
+<p class="eyebrow">UREĐIVANJE JAVNOG PROFILA · ${esc(statusLabel(cafe.status))}</p>
+<label class="owner-field owner-name-field">Naziv lokala<input name="name" required maxlength="120" value="${esc(cafe.name||"")}" placeholder="Naziv lokala"></label>
+<label class="owner-field">URL adresa profila (slug)<input name="slug" required pattern="[a-z0-9-]+" maxlength="140" value="${esc(cafe.slug||"")}" placeholder="naziv-lokala"></label>
+<label class="owner-field">Opis lokala<textarea name="description" rows="4" maxlength="2000" placeholder="Opiši lokal, atmosferu i ponudu...">${esc(cafe.description||"")}</textarea></label>
+<div class="detail-links owner-edit-links"><span>Ovde uređuješ sadržaj koji gosti vide na javnoj stranici.</span></div>
+</div>
+<div class="owner-gallery-block">
+<div class="gallery owner-gallery-preview">
+${galleryPhotos.length?'<img class="gallery-main" src="'+esc(galleryPhotos[0])+'" alt="Glavna fotografija lokala">':'<div class="owner-empty-photo">Dodaj fotografije svog lokala</div>'}
+</div>
+<div class="owner-gallery-editor"><h3>Fotografije lokala</h3><p>Označi fotografije koje želiš da zadržiš ili dodaj nove sa uređaja. Do 12 fotografija, najviše 8 MB po slici.</p><div class="owner-photo-grid">${galleryPhotos.map((url,index)=>`<label class="owner-photo-item"><img src="${esc(url)}" alt="Fotografija ${index+1}" loading="lazy"><span><input type="checkbox" data-keep-photo value="${esc(url)}" checked> Zadrži</span></label>`).join("")||"<p>Još nema dodatih fotografija.</p>"}</div><label>Dodaj fotografije sa uređaja<input name="gallery_files" type="file" accept="image/jpeg,image/png,image/webp,image/gif" multiple></label><small>JPG, PNG, WEBP i GIF.</small></div>
+</div>
+</section>
+<section class="detail-body owner-detail-body">
+<div class="owner-profile-sections">
+<p class="eyebrow">DETALJI LOKALA</p><h2>Uredi svoje <em>mesto.</em></h2>
+<section class="profile-panel"><h3>Osnovne informacije</h3>
+<label>Kategorija<select name="category"><option value="">Nije navedeno</option>${[["cafe","Kafić"],["pub","Pab"],["bar","Bar"],["restaurant","Restoran"],["cocktail","Koktel bar"],["lounge","Lounge bar"],["specialty","Specialty kafa"]].map(([v,l])=>'<option value="'+v+'" '+(cafe.category===v?'selected':'')+'>'+l+'</option>').join("")}</select></label>
+<label>Adresa<input name="address" maxlength="250" value="${esc(cafe.address||"")}" placeholder="Ulica i broj"></label>
 <label>Deo grada / naselje<input name="neighborhood" maxlength="120" value="${esc(cafe.neighborhood||"")}" placeholder="Npr. Dorćol"></label>
-<label>Grad<input name="city" maxlength="100" value="${esc(cafe.city||"Beograd")}" placeholder="Grad"></label>
+<label>Grad<input name="city" maxlength="100" value="${esc(cafe.city||"")}" placeholder="Grad"></label>
 <div class="booking-grid"><label>Geografska širina<input name="latitude" type="number" step="any" value="${cafe.latitude??""}" placeholder="44.813985"></label><label>Geografska dužina<input name="longitude" type="number" step="any" value="${cafe.longitude??""}" placeholder="20.455629"></label></div>
 <label>Cenovni rang<select name="price_level"><option value="">Nije navedeno</option>${[1,2,3,4].map(v=>'<option value="'+v+'" '+(Number(cafe.price_level)===v?'selected':'')+'>'+('€'.repeat(v))+'</option>').join("")}</select></label>
-<label>Telefon<input name="phone" type="tel" value="${esc(cafe.phone||"")}" placeholder="+381..."></label>
-<label>Zvanični sajt<input name="website" type="url" value="${esc(cafe.website||"")}" placeholder="https://..."></label>
-<label>Instagram URL<input name="instagram" type="url" value="${esc(cafe.instagram||"")}" placeholder="https://instagram.com/..."></label>
-<label>Facebook URL<input name="facebook" type="url" value="${esc(cafe.facebook||"")}" placeholder="https://facebook.com/..."></label>
-<label>WhatsApp link<input name="whatsapp" type="url" value="${esc(cafe.whatsapp||"")}" placeholder="https://wa.me/..."></label>
-<label>TikTok URL<input name="tiktok" type="url" value="${esc(cafe.tiktok||"")}" placeholder="https://tiktok.com/@..."></label>
-<label>Link ka meniju<input name="menu_url" type="url" value="${esc(cafe.menu_url||"")}" placeholder="https://..."></label>
-<label>Stavke menija i cene (JSON)<textarea name="menu_items" rows="5" placeholder='[{"name":"Espresso","price":"220 RSD"}]'>${esc(JSON.stringify(Array.isArray(cafe.menu_items)?cafe.menu_items:[],null,2))}</textarea></label>
-<label>Radno vreme (JSON)<textarea name="opening_hours" rows="7" placeholder='{"ponedeljak":"08:00–22:00","utorak":"08:00–22:00"}'>${esc(JSON.stringify(cafe.opening_hours&&typeof cafe.opening_hours==="object"?cafe.opening_hours:{},null,2))}</textarea></label>
-<div class="owner-gallery-editor"><h3>Fotografije lokala</h3><p>Dodaj fotografije direktno sa uređaja. Do 12 fotografija, najviše 8 MB po slici.</p><div class="owner-photo-grid">${galleryPhotos.map((url,index)=>`<label class="owner-photo-item"><img src="${esc(url)}" alt="Fotografija ${index+1}" loading="lazy"><span><input type="checkbox" data-keep-photo value="${esc(url)}" checked> Zadrži</span></label>`).join("")||"<p>Još nema dodatih fotografija.</p>"}</div><label>Dodaj fotografije sa uređaja<input name="gallery_files" type="file" accept="image/jpeg,image/png,image/webp,image/gif" multiple></label><small>JPG, PNG, WEBP i GIF.</small></div>
-<button class="button" type="submit">Sačuvaj karticu ↗</button><p class="form-message" data-profile-message role="status"></p></form><div class="owner-stats"><div class="stat-card"><strong>${uniqueViews}</strong><span>Jedinstvenih pregleda</span></div><div class="stat-card"><strong>${reservations.count||rows.length}</strong><span>Aktuelne rezervacije</span></div><div class="stat-card"><strong>${pending}</strong><span>Rezervacija na čekanju</span></div></div><div class="owner-amenities"><h2>Pogodnosti lokala</h2><p>Označi samo pogodnosti koje lokal zaista nudi.</p><div class="amenity-checks" data-amenities="${esc(cafe.id)}"></div><p class="form-message" data-amenity-message></p></div><h2>Rezervacije</h2>${reservationHtml}</section>`;
+</section>
+<section class="profile-panel"><h3>Radno vreme</h3><p>Unesi dane redom, od ponedeljka do nedelje, i vreme za svaki dan.</p><label>Radno vreme (JSON)<textarea name="opening_hours" rows="7" placeholder='{"ponedeljak":"08:00–22:00","utorak":"08:00–22:00"}'>${esc(JSON.stringify(cafe.opening_hours&&typeof cafe.opening_hours==="object"?cafe.opening_hours:{},null,2))}</textarea></label></section>
+<section class="profile-panel"><h3>Cenovnik i meni</h3><label>Stavke menija i cene (JSON)<textarea name="menu_items" rows="6" placeholder='[{"name":"Espresso","price":"220 RSD"}]'>${esc(JSON.stringify(Array.isArray(cafe.menu_items)?cafe.menu_items:[],null,2))}</textarea></label><label>Link ka kompletnom meniju<input name="menu_url" type="url" value="${esc(cafe.menu_url||"")}" placeholder="https://..."></label></section>
+<section class="profile-panel"><h3>Kontakt i društvene mreže</h3><label>Telefon<input name="phone" type="tel" value="${esc(cafe.phone||"")}" placeholder="+381..."></label><label>Zvanični sajt<input name="website" type="url" value="${esc(cafe.website||"")}" placeholder="https://..."></label><label>Instagram URL<input name="instagram" type="url" value="${esc(cafe.instagram||"")}" placeholder="https://instagram.com/..."></label><label>Facebook URL<input name="facebook" type="url" value="${esc(cafe.facebook||"")}" placeholder="https://facebook.com/..."></label><label>WhatsApp link<input name="whatsapp" type="url" value="${esc(cafe.whatsapp||"")}" placeholder="https://wa.me/..."></label><label>TikTok URL<input name="tiktok" type="url" value="${esc(cafe.tiktok||"")}" placeholder="https://tiktok.com/@..."></label></section>
+</div>
+<aside class="owner-profile-side"><div class="booking-card owner-save-card"><p class="eyebrow">TVOJ JAVNI PROFIL</p><h2>Sačuvaj izmene.</h2><p class="fine-print">Sva popunjena polja biće prikazana gostima na stranici lokala. Prazna polja ostaju skrivena.</p><button class="button full" type="submit">Sačuvaj karticu ↗</button><p class="form-message" data-profile-message role="status"></p></div><div class="owner-stats"><div class="stat-card"><strong>${uniqueViews}</strong><span>Jedinstvenih pregleda</span></div><div class="stat-card"><strong>${reservations.count||rows.length}</strong><span>Aktuelne rezervacije</span></div><div class="stat-card"><strong>${pending}</strong><span>Rezervacija na čekanju</span></div></div><div class="owner-amenities"><h2>Pogodnosti lokala</h2><p>Označi samo pogodnosti koje lokal zaista nudi.</p><div class="amenity-checks" data-amenities="${esc(cafe.id)}"></div><p class="form-message" data-amenity-message></p></div></aside>
+</section>
+</form>
+<section class="owner-reservations"><h2>Rezervacije</h2>${reservationHtml}</section>
+`;
    }));
    panel.innerHTML=blocks.join("");
    const {data:allAmenities,error:allError}=await client.from("amenities").select("id,name,icon").order("name");if(allError)throw allError;

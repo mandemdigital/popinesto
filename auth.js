@@ -75,9 +75,10 @@
     uploaded.push(client.storage.from("cafe-photos").getPublicUrl(path).data.publicUrl);
    }
    payload.gallery_image_urls=[...existingGallery,...uploaded];
+   payload.cover_image_url=payload.gallery_image_urls[0]||null;
    const {error}=await client.from("cafes").update(payload).eq("id",form.dataset.cafeProfile);
    if(error)throw error;
-   msg.textContent="Podaci i fotografije su sačuvani. Osveži javni profil lokala da vidiš izmene.";
+   msg.textContent="Podaci i fotografije su sačuvani. Izmene su odmah dostupne na javnom profilu.";
    msg.className="form-message";
    loadDashboard();
   }catch(err){msg.textContent="Čuvanje nije uspelo: "+(err.message||"greška");msg.className="form-message error"}
